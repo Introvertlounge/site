@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><title>Во что поиграть — Introvert Lounge</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><title>Во что поиграть · Интроверт</title><style>
 *{box-sizing:border-box}body{margin:0;background:#120f16;color:#fff;font:15px/1.45 Inter,sans-serif}
 .hero{padding:22px 18px 8px;text-align:center}
 .k{color:#5fd0e3;font-weight:600;font-size:13px}
@@ -23,18 +23,66 @@ h1{font:700 36px/1.05 Oswald;margin:6px 0 4px}
 .gta{background:linear-gradient(135deg,#ff3e9a,#ffb347 55%,#2ad4ff);display:grid;place-items:center;font:700 40px Oswald;text-shadow:0 3px 12px #0006}
 .how{margin:18px 12px 30px;background:#1d1824;border-radius:20px;padding:16px}
 .how h2{font:700 24px Oswald;margin:0 0 8px}.how ol{margin:0;padding-left:20px;color:#d6cfe0}
+
+.band{padding:16px 10px 10px}
+.grid{grid-template-columns:repeat(3,1fr);gap:7px}
+.g{border-radius:12px}
+.g .p{left:4px;bottom:4px;padding:1px 6px;font-size:10px}
+.g .hit{right:4px;top:4px;padding:1px 6px;font-size:10px}
+.g .t{padding:6px 7px 8px}
+.g b{font-size:13.5px;line-height:1.1;margin-bottom:3px}
+.g i{font-size:10.5px;line-height:1.25;display:block}
+.d{display:block;margin:2px 0 0;font-size:9px}
+.gta{font-size:26px}
+.m{cursor:pointer}
+.band{scroll-margin-top:118px}
+
+.hits{padding:4px 0 16px}
+.hits h3{font:700 22px/1 Oswald;margin:0 16px 10px;display:flex;align-items:center;gap:8px}
+.hits h3 span{background:#ffd23a;color:#1a1200;border-radius:99px;padding:2px 9px;font-size:13px}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.hrow::-webkit-scrollbar{display:none}
+.h{flex:0 0 138px;scroll-snap-align:start;background:#1d1824;border-radius:14px;overflow:hidden}
+.h .c{aspect-ratio:1;background-size:cover;background-position:center;position:relative}
+.h .c.gta{font-size:30px}
+.h .p{position:absolute;left:5px;bottom:5px;background:#000c;border-radius:99px;padding:1px 7px;font-size:10px;font-weight:600}
+.h .t{padding:7px 9px 9px}.h b{font:700 15px/1.1 Oswald;display:block}.h i{font-style:normal;color:#c9c2d2;font-size:11px}
+
+.top{text-align:center;padding:18px 16px 10px}
+.hero{padding-top:14px}
+.hrow{display:grid!important;grid-template-columns:repeat(4,1fr);gap:7px;overflow:visible;padding:0 12px}
+.h{flex:none}
+.h .t{padding:6px 6px 8px}.h b{font-size:12.5px}.h i{font-size:10px;display:block;line-height:1.2}
+.h .c.gta{font-size:20px}
+.h .p{font-size:9px;padding:1px 5px;left:4px;bottom:4px}
+.hits h3{margin:0 12px 10px;font-size:20px}
+.hits{padding-bottom:4px}
+.hits{padding-top:22px}
+.hits h3{justify-content:center;margin-bottom:2px;font-size:26px}
+.hsub{text-align:center;color:#b8aec4;font-size:13px;margin:0 0 12px}
+
+.mons{grid-template-columns:1fr 1fr!important;gap:10px!important;position:static!important;padding:0 12px 6px!important}
+.m{display:flex;align-items:center;gap:6px;padding:10px 8px 10px 6px!important;text-align:left!important;border-radius:20px!important;min-height:108px;overflow:hidden}
+.m img{height:90px!important;width:68px;object-fit:contain;margin:0!important;flex:none;filter:drop-shadow(0 4px 8px #0005)}
+.mt b{display:block;font:700 22px/1 Oswald;margin-bottom:4px}
+.mt span{display:block;font:700 15px/1.1 Oswald;opacity:.95}
+.mt small{display:block;font:500 12px/1.2 Inter!important;opacity:.85;margin-top:2px!important}
+.band{scroll-margin-top:10px!important}
 </style></head><body>
-<div class="hero"><div class="k">Интроверт · VIP-комната</div><h1>Какое у тебя настроение?</h1><p>Выбери монстрика, он подскажет игру.</p></div>
+<div class="hits"><h3>🔥 Хиты</h3><div class="hsub">в них играют чаще всего</div><div class="hrow" id="hrow"></div></div>
+<div class="hero"><h1>Какое у тебя настроение?</h1><p>Выбери монстрика, он подскажет игру.</p></div>
 <div class="mons" id="mons"></div>
 <div id="b"></div>
 <div class="how"><h2>Как запустить</h2><ol><li>Нажми кнопку PS на геймпаде.</li><li>Выбери профиль без замка.</li><li>Библиотека игр → твоя игра.</li></ol></div>
 <script src="data.js"></script><script>
 const B=[
-["#6fbf14","green","Поржать","компанией","Зелёный зовёт поржать","Игры на 2–4 человека, где все орут и смеются.",["fc27","nhl","dirt5","pummel","itt","split","bfn","gw2"]],
-["#d42027","red","Подраться","1 на 1","Красный хочет драки","Файтинги и хардкор для тех, кто не сдаётся.",["mk1","ufc6","wukong","elden","sekiro","bloodborne","liesp","lords","khazan"]],
-["#6a2bd8","purple","Сюжет","не спеша","Фиолетовый любит истории","Большие миры и сюжет. Можно смотреть всем столом.",["gta6","cyberpunk","witcher","gow","hogwarts","sh"]],
-["#1f5fd6","blue","Чилл","спокойно","Синий за чилл","Спокойные игры под кальян, без нервов.",["stray","sonic","nfs","hn2","frog"]]];
+["#6fbf14","green","Для веселья","компанией","Ржач, начинаем!","Игры на 2–4 человека, весёлые и позитивные.",["fc27","itt","split","dirt5","pummel","bfn","gw2","nhl"]],
+["#d42027","red","Страдания","1 на 1 и сюжет","Боль и страдания со Злыднем","Файтинги и хардкор для тех, кто не сдаётся.",["mk1","ufc6","wukong","elden","sekiro","bloodborne","liesp","lords","khazan"]],
+["#6a2bd8","purple","Сюжет","не спеша","Снобень рекомендует, сударь","Большие миры и сюжет.",["gta6","cyberpunk","witcher","gow","hogwarts","sh"]],
+["#1f5fd6","blue","Расслабиться","спокойно","Спайло: никаких нервов","Спокойные игры под кальян, без нервов.",["stray","sonic","nfs","hn2","frog"]]];
 const by=Object.fromEntries(G.map(g=>[g[0],g]));
-mons.innerHTML=B.map(x=>`<div class="m" style="background:${x[0]}"><img src="mon/${x[1]}.png">${x[2]}<small>${x[3]}</small></div>`).join('');
-b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><img src="mon/${m}.png"><h2>${t}</h2><p>${p}</p><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">${pads(g[3])}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
+hrow.innerHTML=["fc27","mk1","ufc6","gta6"].map(id=>{const g=by[id];return `<div class="h"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i></div></div>`}).join('');
+const NM={green:"Ржач",red:"Злыдень",purple:"Снобень",blue:"Спайло"};
+mons.innerHTML=B.map((x,i)=>`<div class="m" onclick="document.getElementById('b${i}').scrollIntoView({behavior:'smooth'})" style="background:linear-gradient(150deg,${x[0]},${x[0]}bb)"><img src="mon/${x[1]}.webp"><div class="mt"><b>${NM[x[1]]}</b><span>${x[2]}</span><small>${x[3]}</small></div></div>`).join('');
+b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" id="b${B.findIndex(z=>z[1]===m)}" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><img src="mon/${m}.webp"><h2>${t}</h2><p>${p}</p><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
 </script></body></html>
