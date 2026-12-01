@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Во что поиграть</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружелюбный бармен, коротко и на «ты»
+   IDEA: меню игр, как меню кальянов: выбрал компанию, получил список
+   PICTURE: большой переключатель «Сколько вас?» и полки с обложками-плашками
+   COLOUR and TYPE: ночь VIP-комнаты, бирюза Интроверта #1b9cb3, тёплый акцент; Oswald + Inter
+   LAYOUT: одна колонка на телефоне, сетка карточек на широком экране */
+:root{color-scheme:dark;--bg:#0f1316;--card:#182026;--line:#25313a;--ink:#eef3f5;--mute:#93a3ad;--t:#1b9cb3;--t2:#5fd0e3;--hot:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cov b,.big{font-family:Oswald,Impact,sans-serif;font-weight:700;letter-spacing:.01em}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 100% 0,#1b9cb355,transparent 60%),radial-gradient(80% 70% at 0 100%,#ff8a3d22,transparent 60%),#0b0f12;border-bottom:1px solid var(--line)}
+.hero p.k{margin:0 0 6px;color:var(--t2);font-weight:600}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.q{font-weight:600;margin:0 0 10px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}
+.who button,.chips button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.who button{padding:14px 6px;display:grid;gap:2px;place-items:center}
+.who .big{font-size:30px;line-height:1}
+.who small{color:var(--mute);font-size:13px}
+.who button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#04161a}
+.who button[aria-pressed=true] small{color:#04161a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{padding:10px 14px;min-height:44px;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+.count{color:var(--mute);margin:0 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cov{height:96px;padding:12px 14px;display:flex;align-items:flex-end;position:relative}
+.cov b{font-size:24px;line-height:1.05;text-shadow:0 2px 10px #0008;text-wrap:balance}
+.cov .pl{position:absolute;top:10px;right:10px;background:#000a;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.body{padding:12px 14px 14px;display:grid;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;background:#0f1316;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);white-space:nowrap}
+.d{margin:0;font-size:15px}
+.n{margin:0;font-size:13px;color:var(--hot)}
+.empty{color:var(--mute)}
+h2{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 58px;position:relative;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--t);color:#04161a;display:grid;place-items:center;font:700 18px Oswald,sans-serif}
+.rules{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.rules li{padding:10px 14px;border-left:3px solid var(--hot);background:var(--card);border-radius:0 12px 12px 0}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px}
+@media(prefers-reduced-motion:no-preference){.g{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style></head><body>
+<header class="hero"><div class="band">
+<p class="k">Интроверт · VIP-комната</p>
+<h1>Во что поиграть на PlayStation</h1>
+<p class="lead">Выбери, сколько вас, и настроение. Ниже появятся подходящие игры, а в самом низу инструкция, как их запустить.</p>
+<p class="q">Сколько вас у приставки?</p>
+<div class="who" id="who">
+<button data-w="1" aria-pressed="false"><span class="big">1</span><small>один</small></button>
+<button data-w="2" aria-pressed="true"><span class="big">2</span><small>вдвоём</small></button>
+<button data-w="4" aria-pressed="false"><span class="big">3–4</span><small>компанией</small></button>
+</div>
+<div class="chips" id="vibe"></div>
+</div></header>
+
+<main class="band">
+<p class="count" id="count"></p>
+<div class="grid" id="grid"></div>
+</main>
+
+<section class="band" id="start">
+<h2>Как запустить игру</h2>
+<ol class="steps">
+<li>Возьми геймпад и нажми круглую кнопку PS в центре.</li>
+<li>Выбери гостевой профиль, на нём нет замка. В профили с паролем заходить не нужно.</li>
+<li>На главном экране открой «Библиотека игр» (крайняя справа плитка) и выбери игру.</li>
+<li>Второй игрок: нажми PS на своём геймпаде и выбери тот же или любой свободный профиль без пароля.</li>
+</ol>
+</section>
+
+<section class="band">
+<h2>Пара правил</h2>
+<ul class="rules">
+<li>Ничего не покупаем в магазине PlayStation.</li>
+<li>В сюжетных играх начинай новую игру, не стирай чужие сохранения.</li>
+<li>После игры поставь геймпады на зарядку.</li>
+<li>Что-то не запускается? Позови кальянщика, он поможет.</li>
+</ul>
+</section>
+<footer>Интроверт · хорошей игры</footer>
+
+<script>
+{
+const G=[
+["FC 27","Футбол",4,"Матч 10–15 мин",["sport","fast","fun"],"Футбол с настоящими клубами. Можно играть 2 на 2 против друзей или всей компанией против компьютера.","",["#0c6b4a","#1ec27a"]],
+["NHL 24","Хоккей",4,"Матч 10–15 мин",["sport","fast","fun"],"Хоккей с клубами НХЛ. Быстрые силовые матчи до четырёх человек.","",["#0b3d74","#4aa3e8"]],
+["DIRT 5","Ралли",4,"Заезд 3–5 мин",["race","fast","fun"],"Гонки по грязи, снегу и льду на разделённом экране до четырёх игроков.","",["#a13a12","#ffb03a"]],
+["Pummel Party","Вечеринка",4,"Партия 30–60 мин",["fun","party"],"Настолка с мини-играми, где друзья подставляют друг друга. Самая весёлая для компании.","",["#3a2a8a","#3fb7ff"]],
+["Mortal Kombat 1","Файтинг",2,"Раунд 2 мин",["fight","fast","fun"],"Классический файтинг один на один. Удобно решать, кто платит за кальян.","",["#0d2a5a","#6fb4ff"]],
+["UFC 6","Бои",2,"Бой 5–15 мин",["fight","sport","fast"],"Смешанные единоборства с реальными бойцами UFC.","",["#5a0f12","#e0463a"]],
+["It Takes Two","Кооператив",2,"Глава 30–60 мин",["coop","story","fun"],"Приключение строго для двоих: без помощи друг друга не пройти. Отлично для пары.","",["#5c3a0a","#f3b23a"]],
+["Split Fiction","Кооператив",2,"Глава 30–60 мин",["coop","story"],"Новая игра от авторов It Takes Two. Два героя, фантастика и фэнтези, всё вместе.","",["#2a1a6a","#ff6fb0"]],
+["Plants vs Zombies: Garden Warfare 2","Шутер",2,"Матч 10–15 мин",["coop","fun","fast"],"Растения против зомби, но шутер. Вдвоём на одном экране.","",["#2d6a14","#a6e04a"]],
+["Plants vs Zombies: Battle for Neighborville","Шутер",2,"Матч 10–15 мин",["coop","fun","fast"],"Продолжение весёлого шутера про растения и зомби, вдвоём на разделённом экране.","",["#1a5a8a","#ffd23a"]],
+["Need for Speed Unbound","Гонки",1,"Заезд 3–5 мин",["race","fast"],"Уличные гонки и тюнинг машин. Играйте по очереди.","",["#0a4a5a","#6be0c8"]],
+["Stray","Приключение",1,"Глава 30 мин",["chill","story"],"Играешь за рыжего кота в городе роботов. Спокойно и очень мило.","",["#7a1e10","#ff7a3a"]],
+["Sonic Frontiers","Платформер",1,"Сколько хочешь",["chill","fast"],"Сверхбыстрый ёжик на огромных островах.","",["#0a3a8a","#5ab0ff"]],
+["Hogwarts Legacy","Приключения",1,"Сколько хочешь",["story","chill"],"Стань студентом Хогвартса: заклинания, мётлы, замок.","",["#2a2a3a","#c8b07a"]],
+["Hello Neighbor 2","Стелс",1,"Глава 20–40 мин",["scary","chill"],"Пробираешься в дома странных соседей и разгадываешь их тайны.","",["#1a2a5a","#e0a83a"]],
+["A Frog Game","Аркада",1,"5–10 мин",["chill","fast"],"Простая аркада про лягушек и мошек.","",["#a07a00","#ffd84a"]],
+["Cyberpunk 2077","Ролевая игра",1,"Сколько хочешь",["story"],"Город будущего, перестрелки и большой сюжет для взрослых.","",["#6a6a00","#f2ec3a"]],
+["Ведьмак 3: Дикая Охота","Ролевая игра",1,"Сколько хочешь",["story"],"Охотник на чудовищ Геральт в огромном мрачном мире.","",["#1e2a2a","#9ac0b0"]],
+["God of War Рагнарёк","Экшен",1,"Сколько хочешь",["story"],"Кратос и его сын против богов Севера. Зрелищные бои.","",["#203a5a","#a0c8e8"]],
+["Black Myth: Wukong","Экшен",1,"Сколько хочешь",["hard","story"],"Царь обезьян против чудовищ из китайских мифов.","",["#2a2018","#d0a060"]],
+["Silent Hill: The Short Message","Хоррор",1,"Около 2 часов",["scary","story"],"Короткий психологический хоррор. Лучше с выключенным светом.","",["#3a0a0e","#c0303a"]],
+["Elden Ring","Хардкор",1,"Сколько хочешь",["hard"],"Огромный тёмный мир и очень сложные боссы. Для тех, кто любит страдать.","",["#2a3a2a","#d8c070"]],
+["Sekiro","Хардкор",1,"Сколько хочешь",["hard"],"Самурай, катана и бои на реакцию. Одна из самых сложных игр.","",["#3a1a10","#e07a3a"]],
+["Bloodborne","Хардкор",1,"Сколько хочешь",["hard","scary"],"Готический город, охотники и кошмары. Сложно и страшно.","",["#1a1a24","#8a8aa8"]],
+["Lies of P","Хардкор",1,"Сколько хочешь",["hard"],"Мрачная история Пиноккио, сложные бои.","",["#1a2a3a","#7ab0d8"]],
+["Lords of the Fallen","Хардкор",1,"Сколько хочешь",["hard","scary"],"Два мира, живых и мёртвых, и сложные бои на мечах.","",["#0e3a3a","#5ad0c0"]],
+["The First Berserker: Khazan","Хардкор",1,"Сколько хочешь",["hard"],"Беспощадные бои в стиле аниме. Только для опытных.","",["#3a0e2a","#e05a9a"]]
+];
+const V=[["all","Все"],["fast","Быстро"],["fun","Поржать"],["coop","Вместе"],["sport","Спорт"],["fight","Драки"],["race","Гонки"],["story","Сюжет"],["chill","Спокойно"],["scary","Страшно"],["hard","Хардкор"]];
+let who=2,vibe="all";
+try{const s=JSON.parse(localStorage.getItem("introPS")||"{}");if(s.who)who=s.who;if(s.vibe)vibe=s.vibe}catch(e){}
+const vb=document.getElementById("vibe"),gr=document.getElementById("grid"),ct=document.getElementById("count");
+const fits=g=>who===1||g[2]>=who;
+const pl=n=>n===1?"1 игрок":n===2?"1–2 игрока":"1–4 игрока";
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?"игра":a>=2&&a<=4&&(b<10||b>=20)?"игры":"игр"};
+function draw(){
+  document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.w===who));
+  const chips=V.map(([k,t])=>[k,t,G.filter(g=>fits(g)&&(k==="all"||g[4].includes(k))).length]).filter(c=>c[2]>0);
+  if(!chips.some(c=>c[0]===vibe))vibe="all";
+  vb.innerHTML=chips.map(([k,t,n])=>`<button data-v="${k}" aria-pressed="${k===vibe}">${t} <span style="opacity:.6">${n}</span></button>`).join("");
+  const list=G.filter(g=>fits(g)&&(vibe==="all"||g[4].includes(vibe)));
+  ct.textContent=list.length?`Подходит ${list.length} ${word(list.length)}`:"";
+  gr.innerHTML=list.length?list.map(g=>`<article class="g"><div class="cov" style="background:linear-gradient(135deg,${g[7][0]},${g[7][1]})"><span class="pl">${pl(g[2])}</span><b>${g[0]}</b></div><div class="body"><div class="meta"><span>${g[1]}</span><span>${g[3]}</span></div><p class="d">${g[5]}</p>${g[6]?`<p class="n">${g[6]}</p>`:""}</div></article>`).join(""):`<p class="empty">Под такой выбор игр нет. Попробуй другое настроение или нажми «Все».</p>`;
+  try{localStorage.setItem("introPS",JSON.stringify({who,vibe}))}catch(e){}
+}
+document.getElementById("who").addEventListener("click",e=>{const b=e.target.closest("button");if(b){who=+b.dataset.w;draw()}});
+vb.addEventListener("click",e=>{const b=e.target.closest("button");if(b){vibe=b.dataset.v;draw()}});
+draw();
+}
+</script>
+</body></html>
