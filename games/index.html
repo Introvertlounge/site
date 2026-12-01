@@ -70,6 +70,11 @@ h1{font:700 36px/1.05 Oswald;margin:6px 0 4px}
 .band{scroll-margin-top:10px!important}
 
 @media (min-width:600px){body{max-width:560px;margin:0 auto;box-shadow:0 0 0 1px #ffffff10}html{background:#0b0a0e}}
+
+.band .hd{position:relative;min-height:122px;padding-right:118px;margin-bottom:12px}
+.band .hd h2,.band .hd p{max-width:none}
+.band .hd p{margin:0}
+.band .hd img{position:absolute;right:-4px;bottom:0;top:auto;height:122px;width:112px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 12px #0005);transform-origin:50% 100%}
 </style></head><body>
 <div class="hits"><h3>🔥 Хиты</h3><div class="hsub">в них играют чаще всего</div><div class="hrow" id="hrow"></div></div>
 <div class="hero"><h1>Какое у тебя настроение?</h1><p>Выбери монстрика, он подскажет игру.</p></div>
@@ -86,5 +91,5 @@ const by=Object.fromEntries(G.map(g=>[g[0],g]));
 hrow.innerHTML=["fc27","mk1","ufc6","gta6"].map(id=>{const g=by[id];return `<div class="h"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i></div></div>`}).join('');
 const NM={green:"Ржач",red:"Злыдень",purple:"Снобень",blue:"Спайло"};
 mons.innerHTML=B.map((x,i)=>`<div class="m" onclick="document.getElementById('b${i}').scrollIntoView({behavior:'smooth'})" style="background:linear-gradient(150deg,${x[0]},${x[0]}bb)"><img src="mon/${x[1]}.webp"><div class="mt"><b>${NM[x[1]]}</b><span>${x[2]}</span><small>${x[3]}</small></div></div>`).join('');
-b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" id="b${B.findIndex(z=>z[1]===m)}" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><img src="mon/${m}.webp"><h2>${t}</h2><p>${p}</p><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
+b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" id="b${B.findIndex(z=>z[1]===m)}" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><div class="hd"><img src="mon/${m}.webp"><h2>${t}</h2><p>${p}</p></div><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
 </script></body></html>
