@@ -70,12 +70,59 @@ h1{font:700 36px/1.05 Oswald;margin:6px 0 4px}
 .band{scroll-margin-top:10px!important}
 
 @media (min-width:600px){body{max-width:560px;margin:0 auto;box-shadow:0 0 0 1px #ffffff10}html{background:#0b0a0e}}
+
+/* ===== эффекты ===== */
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96) translateY(1px)}}
+@keyframes hop{0%{transform:scale(1.12,.85)}40%{transform:translateY(-22px) scale(.94,1.08) rotate(-5deg)}70%{transform:scale(1.07,.93)}100%{transform:none}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes shine{to{background-position:300% 0}}
+.m img,.band .hd img,.how>img{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.m:nth-child(2) img{animation-delay:-.8s}.m:nth-child(3) img{animation-delay:-1.6s}.m:nth-child(4) img{animation-delay:-2.4s}
+.m.hop img{animation:hop .55s cubic-bezier(.3,1.6,.5,1)}
+.bubw{position:relative;height:58px;margin:0 12px 6px}
+.bub{position:absolute;left:0;right:0;bottom:8px;margin:auto;width:max-content;max-width:100%;background:#fff;color:#15121a;border-radius:16px;padding:8px 14px;font:600 13.5px/1.3 Inter;box-shadow:0 6px 18px #0006;transition:opacity .25s,transform .25s}
+.bub b{font-family:Oswald;font-weight:700}
+.bub:after{content:"";position:absolute;bottom:-7px;left:var(--tx,25%);border:8px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-8px}
+.bub.hide{opacity:0;transform:translateY(6px)}
+.g .q{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1a;font-size:11px;line-height:1.3;color:#f1ecf6}
+.rl{margin:16px 12px 4px;border-radius:24px;padding:16px 14px;background:radial-gradient(120% 90% at 100% 0,#ff3e9a44,transparent 60%),radial-gradient(120% 90% at 0 100%,#2ad4ff33,transparent 60%),#1d1824}
+.rl h2{font:700 24px/1 Oswald;margin:0 0 4px}.rl>p{margin:0 0 12px;color:#cfc6da;font-size:14px}
+.seg{display:flex;background:#0d0b10;border-radius:99px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:none;border:0;border-radius:99px;padding:8px 0;font:600 14px Inter;color:#b8aec4;cursor:pointer}
+.seg button.on{background:#fff;color:#15121a}
+.go{width:100%;border:0;cursor:pointer;color:#fff;border-radius:16px;padding:14px;font:700 20px Oswald;background:linear-gradient(90deg,#6fbf14,#d42027,#6a2bd8,#1f5fd6,#6fbf14);background-size:300% 100%;animation:shine 6s linear infinite;box-shadow:0 6px 20px #0006}
+.res{display:none;margin-top:14px;gap:14px;align-items:center}.res.on{display:flex}
+.res .cv{width:108px;height:108px;border-radius:16px;background-size:cover;background-position:center;flex:none;position:relative}
+.res.spin .cv{animation:wob .18s linear infinite}
+.res .who{position:absolute;right:-16px;bottom:-10px;height:58px;filter:drop-shadow(0 4px 8px #0008)}
+.res b{font:700 21px/1.05 Oswald;display:block}.res i{font-style:normal;color:#c9c2d2;font-size:12.5px;display:block;margin:3px 0 6px}
+.res .rq{font-size:13.5px;line-height:1.35}
+.up{position:fixed;right:14px;bottom:16px;z-index:30;border:0;cursor:pointer;display:flex;align-items:center;gap:4px;background:#fff;color:#15121a;border-radius:99px;padding:6px 14px 6px 6px;font:700 14px Oswald;box-shadow:0 6px 20px #0008;transform:translateY(90px);transition:transform .3s}
+.up.on{transform:none}.up img{height:30px;width:30px;object-fit:contain}
+@media (min-width:600px){.up{right:calc(50% - 266px)}}
+.how{position:relative;overflow:hidden}.how>img{position:absolute;right:-6px;bottom:-4px;height:120px}
+.how ol{max-width:68%}.how .say{color:#9fb8ff;font-size:13px;margin:0 0 10px;max-width:66%}
+
+.band .hd{position:relative;min-height:122px;padding-right:118px;margin-bottom:12px}
+.band .hd h2,.band .hd p{max-width:none}
+.band .hd p{margin:0}
+.band .hd img{position:absolute;right:-4px;bottom:0;top:auto;height:122px;width:112px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 12px #0005);transform-origin:50% 100%}
+
+.monw{position:relative;margin-top:44px}
+.monw .bub{position:absolute;z-index:5;left:0;right:auto;bottom:auto;top:0;margin:0;max-width:300px;pointer-events:none}
+.monw .bub:after{left:var(--tx,40px)}
+
+.band{padding-top:0!important}
+.band .hd{height:150px;min-height:0;padding:16px 128px 0 0;margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-start}
+.band .hd img{top:6px;bottom:0;right:-2px;height:144px;width:auto;max-width:150px;object-fit:contain;object-position:50% 100%}
 </style></head><body>
 <div class="hits"><h3>🔥 Хиты</h3><div class="hsub">в них играют чаще всего</div><div class="hrow" id="hrow"></div></div>
 <div class="hero"><h1>Какое у тебя настроение?</h1><p>Выбери монстрика, он подскажет игру.</p></div>
-<div class="mons" id="mons"></div>
+<div class="monw"><div class="bub hide" id="bub"></div><div class="mons" id="mons"></div></div>
+<div class="rl"><h2>🎲 Не можете выбрать?</h2><p>Скажи, сколько вас, и монстры выберут за вас.</p><div class="seg" id="seg"><button data-n="1">Я один</button><button data-n="2" class="on">Вдвоём</button><button data-n="3">3–4</button></div><button class="go" id="go">Пусть монстры выберут</button><div class="res" id="res"><div class="cv" id="rcv"><img class="who" id="rwho"></div><div><b id="rt"></b><i id="ri"></i><div class="rq" id="rq"></div></div></div></div>
 <div id="b"></div>
-<div class="how"><h2>Как запустить</h2><ol><li>Нажми кнопку PS на геймпаде.</li><li>Выбери профиль без замка.</li><li>Библиотека игр → твоя игра.</li></ol></div>
+<button class="up" id="up"><img src="mon/blue.webp">↑ к монстрикам</button>
+<div class="how"><img src="mon/blue.webp"><h2>Как запустить</h2><p class="say">Спайло: «Ааа-уф... Это просто, даже я справился»</p><ol><li>Нажми кнопку PS на геймпаде.</li><li>Выбери профиль без замка.</li><li>Библиотека игр → твоя игра.</li><li>Что-то не так? Позови кальянщика.</li></ol></div>
 <script src="data.js"></script><script>
 const B=[
 ["#6fbf14","green","Для веселья","компанией","Ржач, начинаем!","Игры на 2–4 человека, весёлые и позитивные.",["fc27","itt","split","dirt5","pummel","bfn","gw2","nhl"]],
@@ -86,5 +133,27 @@ const by=Object.fromEntries(G.map(g=>[g[0],g]));
 hrow.innerHTML=["fc27","mk1","ufc6","gta6"].map(id=>{const g=by[id];return `<div class="h"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i></div></div>`}).join('');
 const NM={green:"Ржач",red:"Злыдень",purple:"Снобень",blue:"Спайло"};
 mons.innerHTML=B.map((x,i)=>`<div class="m" onclick="document.getElementById('b${i}').scrollIntoView({behavior:'smooth'})" style="background:linear-gradient(150deg,${x[0]},${x[0]}bb)"><img src="mon/${x[1]}.webp"><div class="mt"><b>${NM[x[1]]}</b><span>${x[2]}</span><small>${x[3]}</small></div></div>`).join('');
-b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" id="b${B.findIndex(z=>z[1]===m)}" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><img src="mon/${m}.webp"><h2>${t}</h2><p>${p}</p><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
+b.innerHTML=B.map(([c,m,,,t,p,ids])=>`<div class="band" id="b${B.findIndex(z=>z[1]===m)}" style="background:linear-gradient(165deg,${c},${c}cc 45%,${c}55)"><div class="hd"><img src="mon/${m}.webp"><h2>${t}</h2><p>${p}</p></div><div class="grid">`+ids.map(id=>{const g=by[id];return `<div class="g"><div class="c ${cov(id)?'':'gta'}" ${cov(id)?`style="background-image:url(${cov(id)})"`:''}>${cov(id)?'':'GTA VI'}${g[6].includes('hit')?'<span class="hit">ХИТ</span>':''}<span class="p">🎮 ${g[3]===1?"1":g[3]===2?"1–2":"1–4"}</span></div><div class="t"><b>${g[1]}</b><i>${g[4]}</i><span class="d">${dots(g[5])}</span></div></div>`}).join('')+'</div></div>').join('');
+
+const Q={fc27:"Проигравший меняет угли!",nhl:"Старичок, но в борт толкает ОТЛИЧНО!",dirt5:"Грязь летит, все орут, КРАСОТА!",pummel:"Тут дружба заканчивается. ОБОЖАЮ!",itt:"Строго вдвоём! Идеально для пары!",split:"Как It Takes Two, только ЕЩЁ БЕЗУМНЕЕ!",bfn:"Стреляй горохом по зомби, АХАХА!",gw2:"Подсолнух-снайпер. СЕРЬЁЗНО!",
+mk1:"Решите, кто платит за кальян.",ufc6:"Без поддавков.",wukong:"Злая обезьяна. Как я.",elden:"Умрёшь. Много раз. Нормально.",sekiro:"Парируй или страдай.",bloodborne:"Темно. Страшно. Нравится.",liesp:"Пиноккио не врёт. Он бьёт.",lords:"Два мира. Двойная боль.",khazan:"Только если не ноешь.",
+gta6:"Изысканный город порока. Рекомендую.",cyberpunk:"Неон и дилеммы. Чудесно.",witcher:"Классика, сударь. Как хороший чай.",gow:"Отец и сын против богов. Трогательно.",hogwarts:"Наконец-то приличная школа.",sh:"Страшно, но коротко. Изящно.",
+stray:"Котик... мурр... не будите...",sonic:"Слишком быстро... но красиво...",nfs:"Гоняй. Я посплю на пассажирском.",hn2:"Крадёмся тихо... как я на работу.",frog:"Лови мошек. Это медитация."};
+const HI=["<b>Ржач:</b> ЭЙ! Вас много? КО МНЕ!","<b>Злыдень:</b> Хм. Кто тут смелый?","<b>Снобень:</b> Позвольте рекомендовать историю, сударь.","<b>Спайло:</b> Ааа-уф... Может, что-нибудь спокойное?"];
+const own={};B.forEach((x,i)=>x[6].forEach(id=>own[id]=i));
+document.querySelectorAll('.g').forEach(el=>{const name=el.querySelector('b').textContent;const id=G.find(g=>g[1]===name)[0];el.querySelector('.t').insertAdjacentHTML('beforeend',`<div class="q">«${Q[id]}»</div>`)});
+const tiles=[...document.querySelectorAll('.m')];
+function say(i){bub.classList.add('hide');setTimeout(()=>{bub.innerHTML=HI[i];const t=tiles[i],im=t.querySelector('img'),W=document.querySelector('.monw').clientWidth;
+const R=document.querySelector('.monw').getBoundingClientRect(),ir=im.getBoundingClientRect(),tr=t.getBoundingClientRect();const ax=ir.left-R.left+ir.width/2+10;const bw=bub.offsetWidth;let L=Math.max(4,Math.min(ax-40,W-bw-4));
+bub.style.left=L+'px';bub.style.top=(tr.top-R.top+12-bub.offsetHeight-10)+'px';bub.style.setProperty('--tx',(ax-L)+'px');bub.classList.remove('hide')},200)}
+const hop=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+let k=0;say(0);hop(tiles[0]);const auto=setInterval(()=>{k=(k+1)%4;say(k);hop(tiles[k])},3500);
+tiles.forEach((el,i)=>{el.onclick=null;el.addEventListener('click',()=>{clearInterval(auto);hop(el);say(i);setTimeout(()=>document.getElementById('b'+i).scrollIntoView({behavior:'smooth'}),550)})});
+document.querySelectorAll('.band .hd img').forEach(im=>im.addEventListener('click',()=>{im.style.animation='hop .55s';setTimeout(()=>im.style.animation='',600)}));
+new IntersectionObserver(([e])=>up.classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(mons);
+up.onclick=()=>mons.scrollIntoView({behavior:'smooth',block:'center'});
+let need=2;seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{seg.querySelector('.on').classList.remove('on');x.classList.add('on');need=+x.dataset.n});
+function show(id){const g=G.find(z=>z[0]===id),i=own[id];rcv.style.backgroundImage=`url(${cov(id)})`;rwho.src=`mon/${B[i][1]}.webp`;rt.textContent=g[1];ri.textContent=`${g[2]} · ${g[4]}`;rq.innerHTML=`<b style="color:${B[i][0]};filter:brightness(1.6)">${NM[B[i][1]]}:</b> ${Q[id]}`}
+go.onclick=()=>{const pool=G.filter(g=>need===1||(need===2?g[3]>=2:g[3]>=3)).map(g=>g[0]);res.classList.add('on','spin');let t=0,n=16+Math.floor(Math.random()*6);
+(function step(){show(pool[Math.floor(Math.random()*pool.length)]);if(++t<n)setTimeout(step,40+t*t*1.5);else{res.classList.remove('spin');go.textContent='Ещё разок'}})()};
 </script></body></html>
