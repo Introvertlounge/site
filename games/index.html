@@ -115,14 +115,33 @@ h1{font:700 36px/1.05 Oswald;margin:6px 0 4px}
 .band{padding-top:0!important}
 .band .hd{height:150px;min-height:0;padding:16px 128px 0 0;margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-start}
 .band .hd img{top:6px;bottom:0;right:-2px;height:144px;width:auto;max-width:150px;object-fit:contain;object-position:50% 100%}
+
+.start{display:flex;align-items:stretch;gap:4px;margin:16px 12px 4px;background:#1d1824;border-radius:18px;padding:10px 8px}
+.start .st{flex:1;display:flex;gap:6px;align-items:center}
+.start b{flex:none;width:24px;height:24px;border-radius:50%;background:#5fd0e3;color:#0f1316;display:grid;place-items:center;font:700 14px Oswald}
+.start span{font-size:12px;line-height:1.25;color:#eee}
+.start .ar{align-self:center;color:#6f6879;font-size:20px}
+.ps{font-style:normal;font-weight:700;background:#fff;color:#111;border-radius:6px;padding:0 4px;font-size:11px}
+.help{text-align:center;color:#8f86a0;font-size:12px;margin:0 12px 6px}
+.hits{padding-top:12px!important}
+.sth{margin:18px 12px 0;font:700 18px Oswald;text-align:center}.start{margin-top:8px!important}
+.fb{margin:28px 12px 90px;background:#1d1824;border-radius:22px;padding:18px 16px 20px;text-align:center;position:relative}
+.fb img{width:96px;height:96px;object-fit:contain;margin:-58px auto 4px;display:block}
+.fb h3{margin:0 0 6px;font:700 22px Oswald}
+.fb p{margin:0 0 14px;color:#cfc8da;font-size:14px;line-height:1.4}
+.fb p i{color:#5fd0e3}
+.fb a{display:inline-flex;align-items:center;gap:8px;background:#2aabee;color:#fff;text-decoration:none;font:700 16px Oswald;padding:12px 22px;border-radius:999px}
 </style></head><body>
+<div class="sth">Как запустить игру</div><div class="start"><div class="st"><b>1</b><span>Нажми<br><i class="ps">PS</i> на геймпаде</span></div><div class="ar">›</div><div class="st"><b>2</b><span>Профиль<br>без замка 🔓</span></div><div class="ar">›</div><div class="st"><b>3</b><span>Библиотека<br>→ игра 🎮</span></div></div>
+<div class="help">Что-то не так? Позови кальянщика 🙌</div>
 <div class="hits"><h3>🔥 Хиты</h3><div class="hsub">в них играют чаще всего</div><div class="hrow" id="hrow"></div></div>
 <div class="hero"><h1>Какое у тебя настроение?</h1><p>Выбери монстрика, он подскажет игру.</p></div>
 <div class="monw"><div class="bub hide" id="bub"></div><div class="mons" id="mons"></div></div>
 <div class="rl"><h2>🎲 Не можете выбрать?</h2><p>Скажи, сколько вас, и монстры выберут за вас.</p><div class="seg" id="seg"><button data-n="1">Я один</button><button data-n="2" class="on">Вдвоём</button><button data-n="3">3–4</button></div><button class="go" id="go">Пусть монстры выберут</button><div class="res" id="res"><div class="cv" id="rcv"><img class="who" id="rwho"></div><div><b id="rt"></b><i id="ri"></i><div class="rq" id="rq"></div></div></div></div>
 <div id="b"></div>
+<div class="fb"><img src="mon/red.webp" alt=""><h3>Какой игры не хватает?</h3><p>Напиши нам, во что хочешь поиграть,<br>и мы постараемся добавить её 🎮<br><i>например: «Добавьте Mortal Kombat 1»</i></p><a href="https://t.me/Introvert_lounge" target="_blank" rel="noopener">✈️ Написать в Telegram</a></div>
 <button class="up" id="up"><img src="mon/blue.webp">↑ к монстрикам</button>
-<div class="how"><img src="mon/blue.webp"><h2>Как запустить</h2><p class="say">Спайло: «Ааа-уф... Это просто, даже я справился»</p><ol><li>Нажми кнопку PS на геймпаде.</li><li>Выбери профиль без замка.</li><li>Библиотека игр → твоя игра.</li><li>Что-то не так? Позови кальянщика.</li></ol></div>
+
 <script src="data.js"></script><script>
 const B=[
 ["#6fbf14","green","Для веселья","компанией","Ржач, начинаем!","Игры на 2–4 человека, весёлые и позитивные.",["fc27","itt","split","dirt5","pummel","bfn","gw2","nhl"]],
