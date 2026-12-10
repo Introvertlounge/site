@@ -28,20 +28,47 @@ h1 span{color:#DEAA41}
 .done p{color:#b9b4ab;margin:0}
 body.voted .vote{display:none}body.voted .done{display:block}
 .closed .grid,.closed .btn{display:none}
+.step2{display:none}body.s2 .step1{display:none}body.s2 .step2{display:block}
+.who{background:#1B1B1B;border-radius:18px;padding:12px;margin-bottom:12px}
+.who .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.who .hd img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.who .hd b{font:700 22px/1 Oswald;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid #3a3a3a;background:none;color:#F2EFE9;border-radius:99px;padding:8px 12px;font:600 13px Montserrat;cursor:pointer}
+.chip.on{background:#DEAA41;border-color:#DEAA41;color:#0D0D0D}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:#7d7870;font:600 14px Montserrat;text-decoration:underline;cursor:pointer}
+.links{margin-top:28px;display:grid;gap:10px}
+.lnk{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:15px;font:800 14px Montserrat;text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
+.lnk.y{background:#DEAA41;color:#0D0D0D}.lnk.t{background:#1B1B1B;color:#F2EFE9;border:1.5px solid #3A9EB6}
+.small{color:#7d7870;font-size:13px;margin-top:22px}
 </style></head><body>
 <main>
- <section class="vote">
+ <section class="vote"><div class="step1">
   <div class="k">Интроверт · итоги 2026</div>
   <h1>Кто твой <span>любимчик</span>?</h1>
   <p class="lead" id="lead">Отметь тех, кто делал тебе вечер лучше всех. Можно выбрать одного или нескольких.</p>
   <div class="grid" id="grid"></div>
   <button class="btn" id="go" disabled>Голосую</button>
   <div class="note">Голосование анонимное</div>
+  </div>
+  <div class="step2">
+   <div class="k">Почти готово</div>
+   <h1>За что <span>любишь</span>?</h1>
+   <p class="lead">Отметь, что нравится. Можно пропустить.</p>
+   <div id="whos"></div>
+   <button class="btn" id="send">Отправить голос</button>
+   <button class="skip" id="skip">Пропустить и отправить</button>
+  </div>
  </section>
  <section class="done">
   <div class="dph" id="dph"></div>
   <h2>Спасибо!</h2>
   <p id="dtxt">Голос принят.</p>
+  <div class="links">
+   <a class="lnk y" href="https://yandex.ru/maps/org/223859743729/reviews/?add-review=true" target="_blank" rel="noopener">★ Оставить отзыв на Яндексе</a>
+   <p class="small" style="margin:-2px 0 6px">Пара тёплых слов на Яндексе очень помогает ребятам</p>
+   <a class="lnk t" href="https://t.me/Introvert_lounge" target="_blank" rel="noopener">Итоги объявим в Telegram</a>
+  </div>
  </section>
 </main>
 <script>
@@ -49,6 +76,7 @@ body.voted .vote{display:none}body.voted .done{display:block}
 const ENDPOINT = "";            // адрес веб-приложения Google Apps Script (…/exec)
 const START = "2026-12-15";     // первый день голосования
 const END   = "2026-12-31";     // последний день голосования
+const TAGS = ["Лучший кальян","Душевно общается","Помнит мой вкус","Быстро и чётко","Классная атмосфера"];
 const STAFF = [
  {id:"misha",name:"Миша"},{id:"danya",name:"Даня"},
  {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
@@ -60,12 +88,22 @@ STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.inn
  b.onclick=()=>{pick.has(s)?pick.delete(s):pick.add(s);b.classList.toggle("on",pick.has(s));g.classList.toggle("has",pick.size>0);go.disabled=!pick.size;go.textContent=pick.size>1?"Голосую за "+pick.size:"Голосую"};g.appendChild(b)});
 function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
  document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги узнаем в новогодние праздники!";document.body.classList.add("voted")}
-const today=new Date().toISOString().slice(0,10), prev=localStorage.getItem(KEY);
+const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
 if(prev) thanks(prev,true);
 else if(!location.search.includes("test")&&(today<START||today>END)){document.querySelector(".vote").classList.add("closed");
  document.getElementById("lead").textContent=today<START?"Голосование откроется "+START.split("-").reverse().join("."):"Голосование завершено. Спасибо всем, кто голосовал!";}
-go.onclick=async()=>{if(!pick.size)return;const ids=STAFF.filter(x=>pick.has(x)).map(x=>x.id).join(",");go.disabled=true;go.textContent="Отправляю…";
- try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staff:STAFF.filter(x=>pick.has(x)).map(x=>x.name),device:dev,ua:navigator.userAgent.slice(0,120),test:location.search.includes("test")})});
-  if(!location.search.includes("test"))localStorage.setItem(KEY,ids);thanks(ids,false)}
- catch(e){go.disabled=false;go.textContent="Голосую";alert("Не получилось отправить, попробуй ещё раз")}};
+const tags={};
+go.onclick=()=>{if(!pick.size)return;const w=document.getElementById("whos");w.innerHTML="";
+ STAFF.filter(x=>pick.has(x)).forEach(x=>{tags[x.id]=tags[x.id]||new Set();const d=document.createElement("div");d.className="who";
+  d.innerHTML=`<div class="hd"><img src="ph/${x.id}.jpg" alt=""><b>${x.name}</b></div><div class="chips"></div>`;
+  TAGS.forEach(t=>{const c=document.createElement("button");c.className="chip"+(tags[x.id].has(t)?" on":"");c.textContent=t;
+   c.onclick=()=>{tags[x.id].has(t)?tags[x.id].delete(t):tags[x.id].add(t);c.classList.toggle("on")};d.lastChild.appendChild(c)});w.appendChild(d)});
+ document.body.classList.add("s2");scrollTo(0,0)};
+const sendB=document.getElementById("send"), skipB=document.getElementById("skip");
+async function send(withTags){const sel=STAFF.filter(x=>pick.has(x)), ids=sel.map(x=>x.id).join(",");
+ sendB.disabled=skipB.disabled=true;sendB.textContent="Отправляю…";
+ try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({votes:sel.map(x=>({name:x.name,tags:withTags?[...(tags[x.id]||[])]:[]})),device:dev,ua:navigator.userAgent.slice(0,120),test:location.search.includes("test")})});
+  if(!location.search.includes("test"))localStorage.setItem(KEY,ids);document.body.classList.remove("s2");thanks(ids,false);scrollTo(0,0)}
+ catch(e){sendB.disabled=skipB.disabled=false;sendB.textContent="Отправить голос";alert("Не получилось отправить, попробуй ещё раз")}}
+sendB.onclick=()=>send(true);skipB.onclick=()=>send(false);
 </script></body></html>
