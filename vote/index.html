@@ -41,6 +41,12 @@ body.voted .vote{display:none}body.voted .done{display:block}
 .row img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center 25%}
 .row b{font:700 22px/1 Oswald;text-transform:uppercase;flex:1}.row b small{display:block;font:500 12px Montserrat;color:#9a958c;text-transform:none;margin-top:4px}
 .row .n{font:700 20px Oswald;color:#F2EFE9}
+.nh{font:700 28px/1 Oswald;text-transform:uppercase;text-align:center;margin:26px 0 14px}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nom{background:#1B1B1B;border-radius:16px;padding:14px 10px;text-align:center}
+.nom img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 25%;border:3px solid #3A9EB6}
+.nom small{display:block;color:#DEAA41;font:600 12px Montserrat;margin:8px 0 4px;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.nom b{font:700 22px/1 Oswald;text-transform:uppercase}
 .thx{text-align:center;color:#b9b4ab;margin:22px 0 0}
 .step2{display:none}body.s2 .step1{display:none}body.s2 .step2{display:block}
 .who{background:#1B1B1B;border-radius:18px;padding:12px;margin-bottom:12px}
@@ -103,9 +109,9 @@ const TAGS = ["Лучшие чашки","Душевные разговоры","�
 const STAFF = [
  {id:"misha",name:"Миша"},{id:"danya",name:"Даня"},
  {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
-// Итоги: заполнить 31.12 — порядок = места. votes — голоса, tags — за что любят.
+// Итоги: заполнить 31.12 (см. DEMO ниже)
 const RESULTS = null;
-// пример: [{id:"danya",votes:57,tags:["Душевно общается","Лучший кальян"]}, {id:"misha",votes:41,tags:[…]}, …]
+// формат как DEMO ниже: {places:[{id,votes}…], noms:{"Номинация":"id"}}
 // =====================
 const KEY="intro_vote_2026", g=document.getElementById("grid"), go=document.getElementById("go");
 let pick=new Set();
@@ -114,11 +120,14 @@ STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.inn
  b.onclick=()=>{pick.has(s)?pick.delete(s):pick.add(s);b.classList.toggle("on",pick.has(s));g.classList.toggle("has",pick.size>0);go.disabled=!pick.size;go.textContent=pick.size>1?"Голосую за "+pick.size:"Голосую"};g.appendChild(b)});
 function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
  document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги объявим 31 декабря прямо на этой странице. Заходи по тому же QR!";document.body.classList.add("voted")}
-function showResults(r){const nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.reduce((a,x)=>a+x.votes,0);
- const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>${w.votes} голосов из ${tot}</i><div class="tg">${(w.tags||[]).map(t=>`<span>${t}</span>`).join("")}</div>`;
- document.getElementById("rows").innerHTML=r.slice(1).map((x,i)=>`<div class="row"><span class="pl">${i+2}</span><img src="ph/${x.id}.jpg" alt=""><b>${nm(x.id)}<small>${(x.tags||[]).join(" · ")}</small></b><span class="n">${x.votes}</span></div>`).join("");
+function showResults(R){const r=R.places, nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.reduce((a,x)=>a+x.votes,0);
+ const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>${w.votes} голосов из ${tot}</i>`;
+ document.getElementById("rows").innerHTML=r.slice(1).map((x,i)=>`<div class="row"><span class="pl">${i+2}</span><img src="ph/${x.id}.jpg" alt=""><b>${nm(x.id)}</b><span class="n">${x.votes}</span></div>`).join("")
+  +`<h2 class="nh">Номинации</h2><div class="noms">`+TAGS.filter(t=>R.noms[t]).map(t=>`<div class="nom"><img src="ph/${R.noms[t]}.jpg" alt=""><small>${t}</small><b>${nm(R.noms[t])}</b></div>`).join("")+`</div>`;
  document.body.classList.add("results")}
-const DEMO=[{id:"danya",votes:57,tags:["Душевные разговоры","Лучшие чашки"]},{id:"misha",votes:41,tags:["Понимает с полуслова"]},{id:"ilya",votes:38,tags:["Всегда с улыбкой"]},{id:"roma",votes:29,tags:["Быстро и чётко"]}];
+// Итоги 31.12: places — по числу голосов (порядок = места); noms — победитель каждой номинации по числу отметок гостей.
+const DEMO={places:[{id:"danya",votes:57},{id:"misha",votes:41},{id:"ilya",votes:38},{id:"roma",votes:29}],
+ noms:{"Лучшие чашки":"misha","Душевные разговоры":"danya","Понимает с полуслова":"misha","Быстро и чётко":"roma","Всегда с улыбкой":"ilya","Заботушка 🧡":"danya"}};
 const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
 if(RESULTS||location.search.includes("demo")) showResults(RESULTS||DEMO);
 else if(prev) thanks(prev,true);
