@@ -99,7 +99,7 @@ body.voted .vote{display:none}body.voted .done{display:block}
 const ENDPOINT = "";            // адрес веб-приложения Google Apps Script (…/exec)
 const START = "2026-12-15";     // первый день голосования
 const END   = "2026-12-30";     // последний день голосования
-const TAGS = ["Лучший кальян","Душевно общается","Помнит мой вкус","Быстро и чётко","Классная атмосфера"];
+const TAGS = ["Лучшие чашки","Душевные разговоры","Понимает с полуслова","Быстро и чётко","Всегда с улыбкой","Заботушка 🧡"];
 const STAFF = [
  {id:"misha",name:"Миша"},{id:"danya",name:"Даня"},
  {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
@@ -118,7 +118,7 @@ function showResults(r){const nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.
  const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>${w.votes} голосов из ${tot}</i><div class="tg">${(w.tags||[]).map(t=>`<span>${t}</span>`).join("")}</div>`;
  document.getElementById("rows").innerHTML=r.slice(1).map((x,i)=>`<div class="row"><span class="pl">${i+2}</span><img src="ph/${x.id}.jpg" alt=""><b>${nm(x.id)}<small>${(x.tags||[]).join(" · ")}</small></b><span class="n">${x.votes}</span></div>`).join("");
  document.body.classList.add("results")}
-const DEMO=[{id:"danya",votes:57,tags:["Душевно общается","Лучший кальян"]},{id:"misha",votes:41,tags:["Помнит мой вкус"]},{id:"ilya",votes:38,tags:["Классная атмосфера"]},{id:"roma",votes:29,tags:["Быстро и чётко"]}];
+const DEMO=[{id:"danya",votes:57,tags:["Душевные разговоры","Лучшие чашки"]},{id:"misha",votes:41,tags:["Понимает с полуслова"]},{id:"ilya",votes:38,tags:["Всегда с улыбкой"]},{id:"roma",votes:29,tags:["Быстро и чётко"]}];
 const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
 if(RESULTS||location.search.includes("demo")) showResults(RESULTS||DEMO);
 else if(prev) thanks(prev,true);
