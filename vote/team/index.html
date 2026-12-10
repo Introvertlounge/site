@@ -74,7 +74,7 @@ const key=new URLSearchParams(location.search).get("k")||"";
   box.appendChild(left);draw();
   document.getElementById("note").textContent="Твои баллы видит только Владимир при подсчёте";
  }else{
-  document.getElementById("lead").textContent="Кто из ребят для тебя легенда лаунджа? Выбери одного. За себя голосовать нельзя 🙂";
+  document.getElementById("lead").textContent="С кем было комфортнее работать в 2026 году? Выбрать можно одного, за себя голосовать нельзя.";
   const g=document.createElement("div");g.className="grid";box.appendChild(g);
   STAFF.filter(s=>s.id!==me).forEach(s=>{const b=document.createElement("button");b.className="c";
    b.innerHTML=`<img class="ph" src="../ph/${s.id}.jpg" alt=""><b>${s.name}<img class="mo" src="../mon/${s.id}.webp" alt=""></b>`;
