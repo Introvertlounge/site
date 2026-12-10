@@ -92,7 +92,7 @@ body.voted .vote{display:none}body.voted .done{display:block}
  </section>
 <section class="res" id="res">
   <div class="k">Интроверт · итоги 2026</div>
-  <h1>Любимчик <span>гостей</span></h1>
+  <h1>Легенда <span>лаунджа</span></h1>
   <div class="win" id="win"></div>
   <div id="rows"></div>
   <p class="thx">Спасибо всем, кто голосовал! С Новым годом, ждём вас в Интроверте 🖤</p>
@@ -121,11 +121,10 @@ STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.inn
 function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
  document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги объявим 31 декабря прямо на этой странице. Заходи по тому же QR!";document.body.classList.add("voted")}
 function showResults(R){const r=R.places, nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.reduce((a,x)=>a+x.votes,0);
- const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>${w.votes} голосов из ${tot}</i>`;
- document.getElementById("rows").innerHTML=r.slice(1).map((x,i)=>`<div class="row"><span class="pl">${i+2}</span><img src="ph/${x.id}.jpg" alt=""><b>${nm(x.id)}</b><span class="n">${x.votes}</span></div>`).join("")
-  +`<h2 class="nh">Номинации</h2><div class="noms">`+TAGS.filter(t=>R.noms[t]).map(t=>`<div class="nom"><img src="ph/${R.noms[t]}.jpg" alt=""><small>${t}</small><b>${nm(R.noms[t])}</b></div>`).join("")+`</div>`;
+ const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>по голосам гостей 2026</i>`;
+ document.getElementById("rows").innerHTML=`<h2 class="nh">Номинации</h2><div class="noms">`+TAGS.filter(t=>R.noms[t]).map(t=>`<div class="nom"><img src="ph/${R.noms[t]}.jpg" alt=""><small>${t}</small><b>${nm(R.noms[t])}</b></div>`).join("")+`</div>`;
  document.body.classList.add("results")}
-// Итоги 31.12: places — по числу голосов (порядок = места); noms — победитель каждой номинации по числу отметок гостей.
+// Итоги 31.12: places — по числу голосов (показываем только 1-е место, без цифр); noms — победитель каждой номинации по числу отметок гостей.
 const DEMO={places:[{id:"danya",votes:57},{id:"misha",votes:41},{id:"ilya",votes:38},{id:"roma",votes:29}],
  noms:{"Лучшие чашки":"misha","Душевные разговоры":"danya","Понимает с полуслова":"misha","Быстро и чётко":"roma","Всегда с улыбкой":"ilya","Заботушка 🧡":"danya"}};
 const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
