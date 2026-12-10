@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Легенда лаунджа · статус</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 14px/1.45 Montserrat,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 14px 40px}
+.k{color:#3A9EB6;font:800 11px Montserrat;letter-spacing:.18em;text-transform:uppercase}
+h1{font:700 32px/1.05 Oswald;text-transform:uppercase;margin:4px 0 2px}h1 span{color:#DEAA41}
+.upd{color:#7d7870;font-size:12px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.upd button{background:none;border:1px solid #3a3a3a;color:#F2EFE9;border-radius:99px;padding:4px 12px;font:600 12px Montserrat;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.t{background:#1B1B1B;border-radius:16px;padding:12px 14px}
+.t small{display:block;color:#9a958c;font-size:12px}
+.t b{display:block;font:700 30px/1.1 Oswald;margin-top:4px}
+.t i{font-style:normal;color:#9a958c;font-size:12px}
+section{background:#1B1B1B;border-radius:18px;padding:14px;margin-bottom:14px}
+h2{font:700 20px/1 Oswald;text-transform:uppercase;margin:0 0 12px}
+h2 em{font:500 12px Montserrat;color:#9a958c;text-transform:none;font-style:normal;margin-left:6px}
+.bar{display:grid;grid-template-columns:74px 1fr 76px;align-items:center;gap:10px;margin:8px 0}
+.bar .nm{display:flex;align-items:center;gap:7px;font:700 16px Oswald;text-transform:uppercase}
+.bar .nm img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.track{height:14px;background:#262626;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:#3A9EB6;border-radius:0 4px 4px 0;min-width:2px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}.bar .v small{color:#9a958c}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #2a2a2a;white-space:nowrap}
+th{color:#9a958c;font:600 11px Montserrat;text-transform:uppercase;letter-spacing:.04em}
+th:first-child,td:first-child{text-align:left}
+td.lead{color:#DEAA41;font-weight:800}
+tr.tot td{font-weight:800;border-bottom:0}
+.wrap{overflow-x:auto}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who span{border-radius:99px;padding:5px 12px;font:600 13px Montserrat;background:#262626;color:#7d7870}
+.who span.ok{background:#3A9EB6;color:#0D0D0D}
+.note{color:#7d7870;font-size:12px;margin-top:8px}
+.err{padding:60px 0;text-align:center;color:#b9b4ab}
+</style></head><body><main id="m">
+<div class="k">Интроверт · годовой бонус 2026</div>
+<h1>Легенда <span>лаунджа</span>: статус</h1>
+<div class="upd"><span id="upd">Загружаю…</span><button id="rf">Обновить</button></div>
+<div class="tiles" id="tiles"></div>
+<section><h2>Голоса гостей <em>доля → 8,5%</em></h2><div id="guests"></div></section>
+<section><h2>Номинации <em>отметки гостей</em></h2><div class="wrap"><table id="noms"></table></div></section>
+<section><h2>Команда</h2><div class="who" id="who"></div><div class="wrap" style="margin-top:12px"><table id="team"></table></div></section>
+<section><h2>Бонусы на сейчас</h2><div class="wrap"><table id="bonus"></table></div>
+<p class="note" id="bnote"></p></section>
+</main>
+<script>
+const ENDPOINT="";  // адрес Apps Script (…/exec), тот же, что в голосовалке
+const STAFF=[{id:"misha",name:"Миша",start:"2022-10-01"},{id:"danya",name:"Даня",start:"2024-01-28"},{id:"roma",name:"Рома",start:"2022-11-07"},{id:"ilya",name:"Илья",start:"2023-09-16"}];
+const W={guests:.085,tenure:.05,vova:.025,ksyusha:.025,staff:.025}, ASOF=new Date("2026-12-31");
+const TAGS=["Лучшие чашки","Душевные разговоры","Понимает с полуслова","Быстро и чётко","Всегда с улыбкой","Заботушка 🧡"];
+const VOTERS=["Вова","Ксюша","Миша","Даня","Рома","Илья"];
+const q=new URLSearchParams(location.search), key=q.get("key")||"";
+const rub=n=>Math.round(n).toLocaleString("ru-RU"), pct=x=>(x*100).toFixed(2).replace(".",",")+"%";
+const share=(o,n)=>{const s=Object.values(o).reduce((a,b)=>a+b,0);return s?o[n]/s:0};
+async function load(){
+ const src=q.has("mock")?"mock.json":(ENDPOINT?ENDPOINT+"?key="+encodeURIComponent(key):null);
+ if(!src){document.getElementById("upd").textContent="Таблица ещё не подключена";return}
+ let d;try{d=await (await fetch(src,{cache:"no-store"})).json()}catch(e){document.getElementById("upd").textContent="Не получилось загрузить данные (проверь ссылку)";return}
+ render(d)}
+function render(d){
+ const N=STAFF.map(s=>s.name), g={},noms={},team=d._team||{},sal=d._salary||{};
+ N.forEach(n=>{g[n]=(d[n]&&d[n].votes)||0;noms[n]=(d[n]&&d[n].noms)||{}});
+ const tot=Object.values(g).reduce((a,b)=>a+b,0);
+ // команда
+ const parse=v=>{try{return typeof v==="string"&&v[0]==="{"?JSON.parse(v):v}catch(e){return v}};
+ const pts={Вова:{},Ксюша:{}};["Вова","Ксюша"].forEach(o=>{const p=parse(team[o])||{};STAFF.forEach(s=>pts[o][s.name]=Number(p[s.id])||0)});
+ const sv={};N.forEach(n=>sv[n]=0);["Миша","Даня","Рома","Илья"].forEach(v=>{if(team[v]&&sv[team[v]]!==undefined)sv[team[v]]++});
+ const yrs={};STAFF.forEach(s=>yrs[s.name]=(ASOF-new Date(s.start))/(365.25*864e5));
+ const voted=VOTERS.filter(v=>team[v]).length;
+ // бонус
+ const rows=N.map(n=>{const c=[share(g,n)*W.guests,share(yrs,n)*W.tenure,share(pts.Вова,n)*W.vova,share(pts.Ксюша,n)*W.ksyusha,share(sv,n)*W.staff];
+  const t=c.reduce((a,b)=>a+b,0), y=Math.round((sal[n]||0)*t);return {n,inc:sal[n]||0,c,t,y,m:Math.round(y/12)}});
+ const Y=rows.reduce((a,r)=>a+r.y,0);
+ document.getElementById("upd").textContent="Обновлено: "+new Date(d._updated||Date.now()).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+ document.getElementById("tiles").innerHTML=
+  `<div class="t"><small>Гостей проголосовало</small><b>${d._voters||0}</b><i>${tot} голосов за ребят</i></div>`+
+  `<div class="t"><small>Команда</small><b>${voted} из 6</b><i>проголосовали</i></div>`+
+  `<div class="t"><small>Бонусы за год</small><b>${rub(Y)}</b><i>₽ на всех</i></div>`+
+  `<div class="t"><small>Доплата в месяц</small><b>${rub(Y/12)}</b><i>₽ на всех с февраля</i></div>`;
+ const mx=Math.max(1,...Object.values(g));
+ document.getElementById("guests").innerHTML=STAFF.map(s=>`<div class="bar"><span class="nm"><img src="../ph/${s.id}.jpg" alt="">${s.name}</span><div class="track"><div class="fill" style="width:${g[s.name]/mx*100}%"></div></div><span class="v">${g[s.name]} <small>${tot?Math.round(g[s.name]/tot*100):0}%</small></span></div>`).join("");
+ document.getElementById("noms").innerHTML=`<tr><th>Номинация</th>${N.map(n=>`<th>${n}</th>`).join("")}</tr>`+TAGS.map(t=>{const v=N.map(n=>noms[n][t]||0),m=Math.max(...v);
+  return `<tr><td>${t}</td>${v.map(x=>`<td class="${m&&x===m?"lead":""}">${x}</td>`).join("")}</tr>`}).join("");
+ document.getElementById("who").innerHTML=VOTERS.map(v=>`<span class="${team[v]?"ok":""}">${team[v]?"✓ ":""}${v}</span>`).join("");
+ document.getElementById("team").innerHTML=`<tr><th></th>${N.map(n=>`<th>${n}</th>`).join("")}</tr>`+
+  `<tr><td>Баллы Вовы</td>${N.map(n=>`<td>${pts.Вова[n]}</td>`).join("")}</tr><tr><td>Баллы Ксюши</td>${N.map(n=>`<td>${pts.Ксюша[n]}</td>`).join("")}</tr><tr><td>Голоса ребят</td>${N.map(n=>`<td>${sv[n]}</td>`).join("")}</tr><tr><td>Стаж, лет</td>${N.map(n=>`<td>${yrs[n].toFixed(2).replace(".",",")}</td>`).join("")}</tr>`;
+ document.getElementById("bonus").innerHTML=`<tr><th></th><th>доход</th><th>гости</th><th>выслуга</th><th>вова</th><th>ксюша</th><th>стафф</th><th>тотал</th><th>год</th><th>мес</th></tr>`+
+  rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${rub(r.inc)}</td>${r.c.map(x=>`<td>${pct(x)}</td>`).join("")}<td><b>${pct(r.t)}</b></td><td><b>${rub(r.y)}</b></td><td class="lead">${rub(r.m)}</td></tr>`).join("")+
+  `<tr class="tot"><td>Всего</td><td>${rub(rows.reduce((a,r)=>a+r.inc,0))}</td>${[0,1,2,3,4].map(i=>`<td>${pct(rows.reduce((a,r)=>a+r.c[i],0))}</td>`).join("")}<td>${pct(rows.reduce((a,r)=>a+r.t,0))}</td><td>${rub(Y)}</td><td>${rub(Y/12)}</td></tr>`;
+ document.getElementById("bnote").textContent="Доход — ЗП за 2026 из листа «ЗП» Google-таблицы (пока январь–ноябрь, декабрь добавим в январе). Пока кто-то не проголосовал, его доля считается по уже отданным голосам.";
+}
+document.getElementById("rf").onclick=load;load();
+</script></body></html>
