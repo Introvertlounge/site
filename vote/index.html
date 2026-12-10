@@ -23,7 +23,7 @@ h1 span{color:#DEAA41}
 .btn:disabled{opacity:.3;cursor:default}
 .note{text-align:center;color:#7d7870;font-size:12px;margin-top:12px}
 .done{display:none;text-align:center;padding-top:40px}
-.done img{width:180px;height:180px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #3A9EB6;margin-bottom:18px}
+.dph{display:flex;justify-content:center;margin-bottom:18px}.dph img{width:120px;height:120px;margin:0 -14px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #0D0D0D;outline:3px solid #3A9EB6}.dph img:only-child{width:180px;height:180px}
 .done h2{font:700 40px/1 Oswald;text-transform:uppercase;margin:0 0 10px}
 .done p{color:#b9b4ab;margin:0}
 body.voted .vote{display:none}body.voted .done{display:block}
@@ -33,13 +33,13 @@ body.voted .vote{display:none}body.voted .done{display:block}
  <section class="vote">
   <div class="k">Интроверт · итоги 2026</div>
   <h1>Кто твой <span>любимчик</span>?</h1>
-  <p class="lead" id="lead">Выбери кальянщика, который делал тебе вечер лучше всех. Один голос с телефона.</p>
+  <p class="lead" id="lead">Отметь тех, кто делал тебе вечер лучше всех. Можно выбрать одного или нескольких.</p>
   <div class="grid" id="grid"></div>
   <button class="btn" id="go" disabled>Голосую</button>
   <div class="note">Голосование анонимное</div>
  </section>
  <section class="done">
-  <img id="dimg" alt="">
+  <div class="dph" id="dph"></div>
   <h2>Спасибо!</h2>
   <p id="dtxt">Голос принят.</p>
  </section>
@@ -54,18 +54,18 @@ const STAFF = [
  {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
 // =====================
 const KEY="intro_vote_2026", g=document.getElementById("grid"), go=document.getElementById("go");
-let pick=null;
+let pick=new Set();
 const dev=localStorage.getItem("intro_dev")||(()=>{const d=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());localStorage.setItem("intro_dev",d);return d})();
 STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.innerHTML=`<img src="ph/${s.id}.jpg" alt="${s.name}"><b>${s.name}</b><span class="ok">✓</span>`;
- b.onclick=()=>{pick=s;[...g.children].forEach(x=>x.classList.toggle("on",x===b));g.classList.add("has");go.disabled=false};g.appendChild(b)});
-function thanks(id,again){const s=STAFF.find(x=>x.id===id)||STAFF[0];document.getElementById("dimg").src=`ph/${s.id}.jpg`;
- document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${s.name}.`:`Голос засчитан. Твой выбор: ${s.name}.`)+" Итоги узнаем в новогодние праздники!";document.body.classList.add("voted")}
+ b.onclick=()=>{pick.has(s)?pick.delete(s):pick.add(s);b.classList.toggle("on",pick.has(s));g.classList.toggle("has",pick.size>0);go.disabled=!pick.size;go.textContent=pick.size>1?"Голосую за "+pick.size:"Голосую"};g.appendChild(b)});
+function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
+ document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги узнаем в новогодние праздники!";document.body.classList.add("voted")}
 const today=new Date().toISOString().slice(0,10), prev=localStorage.getItem(KEY);
 if(prev) thanks(prev,true);
 else if(!location.search.includes("test")&&(today<START||today>END)){document.querySelector(".vote").classList.add("closed");
  document.getElementById("lead").textContent=today<START?"Голосование откроется "+START.split("-").reverse().join("."):"Голосование завершено. Спасибо всем, кто голосовал!";}
-go.onclick=async()=>{if(!pick)return;go.disabled=true;go.textContent="Отправляю…";
- try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staff:pick.name,device:dev,ua:navigator.userAgent.slice(0,120),test:location.search.includes("test")})});
-  if(!location.search.includes("test"))localStorage.setItem(KEY,pick.id);thanks(pick.id,false)}
+go.onclick=async()=>{if(!pick.size)return;const ids=STAFF.filter(x=>pick.has(x)).map(x=>x.id).join(",");go.disabled=true;go.textContent="Отправляю…";
+ try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({staff:STAFF.filter(x=>pick.has(x)).map(x=>x.name),device:dev,ua:navigator.userAgent.slice(0,120),test:location.search.includes("test")})});
+  if(!location.search.includes("test"))localStorage.setItem(KEY,ids);thanks(ids,false)}
  catch(e){go.disabled=false;go.textContent="Голосую";alert("Не получилось отправить, попробуй ещё раз")}};
 </script></body></html>
