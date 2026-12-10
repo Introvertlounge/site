@@ -28,6 +28,20 @@ h1 span{color:#DEAA41}
 .done p{color:#b9b4ab;margin:0}
 body.voted .vote{display:none}body.voted .done{display:block}
 .closed .grid,.closed .btn{display:none}
+.res{display:none;padding-top:6px}body.results .vote,body.results .done{display:none!important}body.results .res{display:block}
+.win{text-align:center;margin:18px 0 22px}
+.win .crown{font-size:42px;line-height:1}
+.win img{width:210px;height:210px;border-radius:50%;object-fit:cover;object-position:center 25%;border:5px solid #DEAA41;box-shadow:0 0 60px #DEAA4155;margin:6px 0 12px}
+.win b{display:block;font:700 46px/1 Oswald;text-transform:uppercase;color:#DEAA41}
+.win i{display:block;font-style:normal;color:#b9b4ab;margin-top:6px}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.tg span{border:1.5px solid #DEAA41;color:#DEAA41;border-radius:99px;padding:5px 11px;font:600 12px Montserrat}
+.row{display:flex;align-items:center;gap:12px;background:#1B1B1B;border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.row .pl{font:700 26px Oswald;color:#3A9EB6;width:26px;text-align:center}
+.row img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.row b{font:700 22px/1 Oswald;text-transform:uppercase;flex:1}.row b small{display:block;font:500 12px Montserrat;color:#9a958c;text-transform:none;margin-top:4px}
+.row .n{font:700 20px Oswald;color:#F2EFE9}
+.thx{text-align:center;color:#b9b4ab;margin:22px 0 0}
 .step2{display:none}body.s2 .step1{display:none}body.s2 .step2{display:block}
 .who{background:#1B1B1B;border-radius:18px;padding:12px;margin-bottom:12px}
 .who .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -67,19 +81,29 @@ body.voted .vote{display:none}body.voted .done{display:block}
   <div class="links">
    <a class="lnk y" href="https://yandex.ru/maps/org/223859743729/reviews/?add-review=true" target="_blank" rel="noopener">★ Оставить отзыв на Яндексе</a>
    <p class="small" style="margin:-2px 0 6px">Пара тёплых слов на Яндексе очень помогает ребятам</p>
-   <a class="lnk t" href="https://t.me/Introvert_lounge" target="_blank" rel="noopener">Итоги объявим в Telegram</a>
   </div>
+ </section>
+<section class="res" id="res">
+  <div class="k">Интроверт · итоги 2026</div>
+  <h1>Любимчик <span>гостей</span></h1>
+  <div class="win" id="win"></div>
+  <div id="rows"></div>
+  <p class="thx">Спасибо всем, кто голосовал! С Новым годом, ждём вас в Интроверте 🖤</p>
+  <div class="links"><a class="lnk y" href="https://yandex.ru/maps/org/223859743729/reviews/?add-review=true" target="_blank" rel="noopener">★ Оставить отзыв на Яндексе</a></div>
  </section>
 </main>
 <script>
 // ===== НАСТРОЙКИ =====
 const ENDPOINT = "";            // адрес веб-приложения Google Apps Script (…/exec)
 const START = "2026-12-15";     // первый день голосования
-const END   = "2026-12-31";     // последний день голосования
+const END   = "2026-12-30";     // последний день голосования
 const TAGS = ["Лучший кальян","Душевно общается","Помнит мой вкус","Быстро и чётко","Классная атмосфера"];
 const STAFF = [
  {id:"misha",name:"Миша"},{id:"danya",name:"Даня"},
  {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
+// Итоги: заполнить 31.12 — порядок = места. votes — голоса, tags — за что любят.
+const RESULTS = null;
+// пример: [{id:"danya",votes:57,tags:["Душевно общается","Лучший кальян"]}, {id:"misha",votes:41,tags:[…]}, …]
 // =====================
 const KEY="intro_vote_2026", g=document.getElementById("grid"), go=document.getElementById("go");
 let pick=new Set();
@@ -87,11 +111,17 @@ const dev=localStorage.getItem("intro_dev")||(()=>{const d=(crypto.randomUUID?cr
 STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.innerHTML=`<img src="ph/${s.id}.jpg" alt="${s.name}"><b>${s.name}</b><span class="ok">✓</span>`;
  b.onclick=()=>{pick.has(s)?pick.delete(s):pick.add(s);b.classList.toggle("on",pick.has(s));g.classList.toggle("has",pick.size>0);go.disabled=!pick.size;go.textContent=pick.size>1?"Голосую за "+pick.size:"Голосую"};g.appendChild(b)});
 function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
- document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги узнаем в новогодние праздники!";document.body.classList.add("voted")}
+ document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги объявим 31 декабря прямо на этой странице. Заходи по тому же QR!";document.body.classList.add("voted")}
+function showResults(r){const nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.reduce((a,x)=>a+x.votes,0);
+ const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>${w.votes} голосов из ${tot}</i><div class="tg">${(w.tags||[]).map(t=>`<span>${t}</span>`).join("")}</div>`;
+ document.getElementById("rows").innerHTML=r.slice(1).map((x,i)=>`<div class="row"><span class="pl">${i+2}</span><img src="ph/${x.id}.jpg" alt=""><b>${nm(x.id)}<small>${(x.tags||[]).join(" · ")}</small></b><span class="n">${x.votes}</span></div>`).join("");
+ document.body.classList.add("results")}
+const DEMO=[{id:"danya",votes:57,tags:["Душевно общается","Лучший кальян"]},{id:"misha",votes:41,tags:["Помнит мой вкус"]},{id:"ilya",votes:38,tags:["Классная атмосфера"]},{id:"roma",votes:29,tags:["Быстро и чётко"]}];
 const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
-if(prev) thanks(prev,true);
+if(RESULTS||location.search.includes("demo")) showResults(RESULTS||DEMO);
+else if(prev) thanks(prev,true);
 else if(!location.search.includes("test")&&(today<START||today>END)){document.querySelector(".vote").classList.add("closed");
- document.getElementById("lead").textContent=today<START?"Голосование откроется "+START.split("-").reverse().join("."):"Голосование завершено. Спасибо всем, кто голосовал!";}
+ document.getElementById("lead").textContent=today<START?"Голосование откроется "+START.split("-").reverse().join("."):"Голосование завершено! Итоги появятся здесь 31 декабря.";}
 const tags={};
 go.onclick=()=>{if(!pick.size)return;const w=document.getElementById("whos");w.innerHTML="";
  STAFF.filter(x=>pick.has(x)).forEach(x=>{tags[x.id]=tags[x.id]||new Set();const d=document.createElement("div");d.className="who";
