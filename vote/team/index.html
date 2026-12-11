@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Голос команды · Интроверт</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 15px/1.45 Montserrat,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:26px 16px 40px}
+.k{color:#3A9EB6;font:800 12px Montserrat;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+h1{font:700 36px/1.02 Oswald;text-transform:uppercase;text-align:center;margin:8px 0 8px}h1 span{color:#DEAA41}
+.lead{text-align:center;color:#b9b4ab;margin:0 0 20px}
+.row{display:flex;align-items:center;gap:12px;background:#1B1B1B;border-radius:18px;padding:10px 12px;margin-bottom:10px;border:3px solid transparent;transition:border-color .2s}
+.row.on{border-color:#3A9EB6}
+.row .ph{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.row b{flex:1;font:700 24px/1 Oswald;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.row .mo{height:34px}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl button{width:38px;height:38px;border-radius:50%;border:1.5px solid #3a3a3a;background:none;color:#F2EFE9;font:800 20px Montserrat;cursor:pointer}
+.ctl button:disabled{opacity:.25}
+.ctl .n{font:700 28px Oswald;width:30px;text-align:center;color:#DEAA41}
+.left{text-align:center;font:700 18px Oswald;text-transform:uppercase;margin:6px 0 0;color:#DEAA41}
+.left.ok{color:#3A9EB6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c{position:relative;background:#1B1B1B;border-radius:20px;overflow:hidden;border:3px solid transparent;cursor:pointer;padding:0;color:inherit;font:inherit;text-align:left;transition:opacity .2s,border-color .2s}
+.c img.ph{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%}
+.c b{display:flex;align-items:center;justify-content:space-between;font:700 24px/1 Oswald;text-transform:uppercase;padding:8px 10px 8px 12px;min-height:52px}
+.c .mo{height:40px}
+.c.on{border-color:#3A9EB6}.grid.has .c:not(.on){opacity:.45}
+.btn{display:block;width:100%;margin:20px 0 0;border:0;border-radius:16px;padding:18px;background:#3A9EB6;color:#0D0D0D;font:800 17px Montserrat;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.btn:disabled{opacity:.3;cursor:default}
+.note{text-align:center;color:#7d7870;font-size:12px;margin-top:12px}
+.done{display:none;text-align:center;padding-top:60px}.done h2{font:700 44px/1 Oswald;text-transform:uppercase;margin:0 0 10px}.done p{color:#b9b4ab}
+body.voted .vote{display:none}body.voted .done{display:block}
+.bad{text-align:center;padding-top:80px;color:#b9b4ab}
+</style></head><body><main id="m">
+<section class="vote">
+ <div class="k">Легенда лаунджа · голос команды</div>
+ <h1 id="h"></h1><p class="lead" id="lead"></p>
+ <div id="box"></div>
+ <button class="btn" id="go" disabled>Отправить</button>
+ <div class="note" id="note"></div>
+</section>
+<section class="done"><h2>Готово!</h2><p id="dtxt"></p><button class="btn" id="again" style="background:#1B1B1B;color:#F2EFE9;border:1.5px solid #3A9EB6">Изменить голос</button></section>
+</main>
+<script>
+// ===== НАСТРОЙКИ =====
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwjgmxHuLqo-ANkK2HnaWiDaSntumf6mmDt7Muf1U5BO8wntxuEGCp7z4RDqul_LOHEbg/exec";         // тот же адрес Apps Script, что и у гостевой голосовалки
+const END = "2026-12-30";
+const STAFF=[{id:"misha",name:"Миша"},{id:"danya",name:"Даня"},{id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
+const VOTERS={"7d661331276bc3d75fc13e6b47ddcf919ec5445167668248d9bf324e4b40fbf2": "vova", "94e99ec272edb16ee91d9a801bcce3b481f741890ae3cbf68786a4033c69d070": "ksyusha", "11d733c54e4c6317336fd928742cb325bd45869a1053dd26d9944b1eaf27969f": "misha", "ac19d02c625fbc1597bedffb4717afadf57cee083fdd2d70683033cc6d60838b": "danya", "3f228bb9faad9a12d3e721dd7b55c5f990a2050a6eddc945d4d37d590606812d": "roma", "b2fad5606230d8f268bff44000938ca232c5ee271d3b1a7ce667195c32efafa4": "ilya"};     // sha256(личный ключ) -> кто голосует
+const NAMES={vova:"Вова",ksyusha:"Ксюша",misha:"Миша",danya:"Даня",roma:"Рома",ilya:"Илья"};
+// =====================
+const key=new URLSearchParams(location.search).get("k")||"";
+(async()=>{
+ const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+ const me=VOTERS[h];
+ if(!me){document.getElementById("m").innerHTML='<p class="bad">Ссылка не работает. Попроси у Владимира свою личную ссылку.</p>';return}
+ const owner=me==="vova"||me==="ksyusha", box=document.getElementById("box"), go=document.getElementById("go");
+ const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ document.getElementById("h").innerHTML=`Привет, <span>${NAMES[me]}</span>!`;
+ let payload=null;
+ if(owner){
+  const pts={};STAFF.forEach(s=>pts[s.id]=0);
+  document.getElementById("lead").textContent="Раздай 10 баллов между ребятами как считаешь справедливым. Можно всем поровну, можно кому-то больше.";
+  const left=document.createElement("div");left.className="left";
+  const draw=()=>{const used=Object.values(pts).reduce((a,b)=>a+b,0);
+   box.querySelectorAll(".row").forEach(r=>{const id=r.dataset.id;r.querySelector(".n").textContent=pts[id];r.classList.toggle("on",pts[id]>0);
+    r.querySelector(".m").disabled=!pts[id];r.querySelector(".p").disabled=used>=10});
+   left.textContent=used<10?`Осталось раздать: ${10-used}`:"Все 10 баллов розданы ✓";left.classList.toggle("ok",used===10);
+   go.disabled=used!==10;payload={type:"points",points:{...pts}}};
+  STAFF.forEach(s=>{const r=document.createElement("div");r.className="row";r.dataset.id=s.id;
+   r.innerHTML=`<img class="ph" src="../ph/${s.id}.jpg" alt=""><b>${s.name}<img class="mo" src="../mon/${s.id}.webp" alt=""></b><div class="ctl"><button class="m">−</button><span class="n">0</span><button class="p">+</button></div>`;
+   r.querySelector(".m").onclick=()=>{pts[s.id]--;draw()};r.querySelector(".p").onclick=()=>{pts[s.id]++;draw()};box.appendChild(r)});
+  box.appendChild(left);draw();
+  document.getElementById("note").textContent="Твои баллы видит только Владимир при подсчёте";
+ }else{
+  document.getElementById("lead").textContent="С кем было комфортнее работать в 2026 году? Выбрать можно одного, за себя голосовать нельзя.";
+  const g=document.createElement("div");g.className="grid";box.appendChild(g);
+  STAFF.filter(s=>s.id!==me).forEach(s=>{const b=document.createElement("button");b.className="c";
+   b.innerHTML=`<img class="ph" src="../ph/${s.id}.jpg" alt=""><b>${s.name}<img class="mo" src="../mon/${s.id}.webp" alt=""></b>`;
+   b.onclick=()=>{[...g.children].forEach(x=>x.classList.toggle("on",x===b));g.classList.add("has");go.disabled=false;payload={type:"pick",pick:s.name}};g.appendChild(b)});
+  document.getElementById("note").textContent="Голос анонимный: ребята не узнают, кто за кого голосовал";
+ }
+ if(today>END&&!location.search.includes("test")){document.getElementById("lead").textContent="Голосование команды завершено. Итоги 31 декабря!";box.style.display="none";go.style.display="none"}
+ const prev=localStorage.getItem("intro_team_"+me);
+ const thanks=()=>{document.getElementById("dtxt").textContent="Голос записан. До 30 декабря можно передумать и проголосовать заново, засчитается последний.";document.body.classList.add("voted")};
+ if(prev&&!location.search.includes("test"))thanks();
+ document.getElementById("again").onclick=()=>document.body.classList.remove("voted");
+ go.onclick=async()=>{go.disabled=true;go.textContent="Отправляю…";
+  try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({team:true,key,...payload,test:location.search.includes("test")})});
+   localStorage.setItem("intro_team_"+me,"1");go.textContent="Отправить";thanks();scrollTo(0,0)}
+  catch(e){go.disabled=false;go.textContent="Отправить";alert("Не получилось отправить, попробуй ещё раз")}};
+})();
+</script></body></html>

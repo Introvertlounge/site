@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Любимчик гостей · Интроверт</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 15px/1.45 Montserrat,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:26px 16px 40px}
+.k{color:#3A9EB6;font:800 12px Montserrat;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+h1{font:700 38px/1.02 Oswald;text-transform:uppercase;text-align:center;margin:8px 0 8px}
+h1 span{color:#DEAA41}
+.lead{text-align:center;color:#b9b4ab;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c{position:relative;background:#1B1B1B;border-radius:20px;overflow:hidden;border:3px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s,opacity .2s;padding:0;color:inherit;font:inherit;text-align:left}
+.c img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%}
+.c b{display:flex;align-items:center;justify-content:space-between;font:700 24px/1 Oswald;text-transform:uppercase;padding:8px 10px 8px 12px;letter-spacing:.02em;min-height:52px}
+.c .mo{width:auto;height:40px;aspect-ratio:auto;object-fit:contain;filter:drop-shadow(0 2px 4px #0008)}
+.c .ok{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:#3A9EB6;display:grid;place-items:center;font:800 18px Montserrat;color:#0D0D0D;transform:scale(0);transition:transform .2s}
+.c:active{transform:scale(.97)}
+.c.on{border-color:#3A9EB6}.c.on .ok{transform:scale(1)}
+.grid.has .c:not(.on){opacity:.45}
+.btn{display:block;width:100%;margin:20px 0 0;border:0;border-radius:16px;padding:18px;background:#3A9EB6;color:#0D0D0D;font:800 17px Montserrat;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:opacity .2s}
+.btn:disabled{opacity:.3;cursor:default}
+.note{text-align:center;color:#7d7870;font-size:12px;margin-top:12px}
+.done{display:none;text-align:center;padding-top:40px}
+.dph{display:flex;justify-content:center;margin-bottom:18px}.dph img{width:120px;height:120px;margin:0 -14px;border-radius:50%;object-fit:cover;object-position:center 25%;border:4px solid #0D0D0D;outline:3px solid #3A9EB6}.dph img:only-child{width:180px;height:180px}
+.done h2{font:700 40px/1 Oswald;text-transform:uppercase;margin:0 0 10px}
+.done p{color:#b9b4ab;margin:0}
+body.voted .vote{display:none}body.voted .done{display:block}
+.closed .grid,.closed .btn{display:none}
+.res{display:none;padding-top:6px}body.results .vote,body.results .done{display:none!important}body.results .res{display:block}
+.win{text-align:center;margin:18px 0 22px}
+.win .crown{font-size:42px;line-height:1}
+.win img{width:210px;height:210px;border-radius:50%;object-fit:cover;object-position:center 25%;border:5px solid #DEAA41;box-shadow:0 0 60px #DEAA4155;margin:6px 0 12px}
+.win b{display:block;font:700 46px/1 Oswald;text-transform:uppercase;color:#DEAA41}
+.win i{display:block;font-style:normal;color:#b9b4ab;margin-top:6px}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.tg span{border:1.5px solid #DEAA41;color:#DEAA41;border-radius:99px;padding:5px 11px;font:600 12px Montserrat}
+.row{display:flex;align-items:center;gap:12px;background:#1B1B1B;border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.row .pl{font:700 26px Oswald;color:#3A9EB6;width:26px;text-align:center}
+.row img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.row b{font:700 22px/1 Oswald;text-transform:uppercase;flex:1}.row b small{display:block;font:500 12px Montserrat;color:#9a958c;text-transform:none;margin-top:4px}
+.row .n{font:700 20px Oswald;color:#F2EFE9}
+.nh{font:700 28px/1 Oswald;text-transform:uppercase;text-align:center;margin:26px 0 14px}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nom{background:#1B1B1B;border-radius:16px;padding:14px 10px;text-align:center}
+.nom img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 25%;border:3px solid #3A9EB6}
+.nom small{display:block;color:#DEAA41;font:600 12px Montserrat;margin:8px 0 4px;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.nom b{font:700 22px/1 Oswald;text-transform:uppercase}
+.thx{text-align:center;color:#b9b4ab;margin:22px 0 0}
+.step2{display:none}body.s2 .step1{display:none}body.s2 .step2{display:block}
+.who{background:#1B1B1B;border-radius:18px;padding:12px;margin-bottom:12px}
+.who .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.who .hd img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 25%}
+.who .hd b{font:700 22px/1 Oswald;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid #3a3a3a;background:none;color:#F2EFE9;border-radius:99px;padding:8px 12px;font:600 13px Montserrat;cursor:pointer}
+.chip.on{background:#DEAA41;border-color:#DEAA41;color:#0D0D0D}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:#7d7870;font:600 14px Montserrat;text-decoration:underline;cursor:pointer}
+.links{margin-top:28px;display:grid;gap:10px}
+.lnk{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:15px;font:800 14px Montserrat;text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
+.lnk.y{background:#DEAA41;color:#0D0D0D}.lnk.g{background:#19AA1E;color:#fff}.lnk.t{background:#1B1B1B;color:#F2EFE9;border:1.5px solid #3A9EB6}
+.small{color:#7d7870;font-size:13px;margin-top:22px}
+.c .mo{transition:transform .3s}
+.c.on .mo{animation:hop .7s cubic-bezier(.3,1.6,.5,1);transform:scale(1.35) translateY(-6px)}
+@keyframes hop{0%{transform:scale(1)}25%{transform:scale(1.5) translateY(-18px) rotate(-12deg)}50%{transform:scale(1.3) translateY(-4px) rotate(10deg)}75%{transform:scale(1.4) translateY(-10px) rotate(-5deg)}100%{transform:scale(1.35) translateY(-6px)}}
+.c.on .mo.idle{animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:scale(1.35) translateY(-6px) rotate(0)}50%{transform:scale(1.35) translateY(-9px) rotate(-6deg)}}
+.pt{position:absolute;pointer-events:none;font-size:18px;z-index:5;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r))}}
+.c.on{box-shadow:0 0 24px #3A9EB655}
+</style></head><body>
+<main>
+ <section class="vote"><div class="step1">
+  <div class="k">Интроверт · итоги 2026</div>
+  <h1>Кто твой <span>любимчик</span>?</h1>
+  <p class="lead" id="lead">Можно выбрать одного или нескольких.<br>Голосование анонимное.</p>
+  <div class="grid" id="grid"></div>
+  <button class="btn" id="go" disabled>Голосую</button>
+  </div>
+  <div class="step2">
+   <div class="k">Почти готово</div>
+   <h1>За что <span>любишь</span>?</h1>
+   <p class="lead">Отметь, что нравится. Можно пропустить.</p>
+   <div id="whos"></div>
+   <button class="btn" id="send">Отправить голос</button>
+   <button class="skip" id="skip">Пропустить и отправить</button>
+  </div>
+ </section>
+ <section class="done">
+  <div class="dph" id="dph"></div>
+  <h2>Спасибо!</h2>
+  <p id="dtxt">Голос принят.</p>
+  <div class="links">
+   <a class="lnk y" href="https://yandex.ru/maps/org/223859743729/reviews/?add-review=true" target="_blank" rel="noopener">★ Оставить отзыв на Яндексе</a>
+   <a class="lnk g" href="https://2gis.ru/ekaterinburg/firm/70000001043399971/tab/reviews" target="_blank" rel="noopener">★ Оставить отзыв в 2ГИС</a>
+   <p class="small" style="margin:-2px 0 6px">Пара тёплых слов на картах очень помогает ребятам</p>
+  </div>
+ </section>
+<section class="res" id="res">
+  <div class="k">Интроверт · итоги 2026</div>
+  <h1>Легенда <span>лаунджа</span></h1>
+  <div class="win" id="win"></div>
+  <div id="rows"></div>
+  <p class="thx">Спасибо всем, кто голосовал! С Новым годом, ждём вас в Интроверте 🖤</p>
+  <div class="links"><a class="lnk y" href="https://yandex.ru/maps/org/223859743729/reviews/?add-review=true" target="_blank" rel="noopener">★ Оставить отзыв на Яндексе</a>
+   <a class="lnk g" href="https://2gis.ru/ekaterinburg/firm/70000001043399971/tab/reviews" target="_blank" rel="noopener">★ Оставить отзыв в 2ГИС</a></div>
+ </section>
+</main>
+<script>
+// ===== НАСТРОЙКИ =====
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwjgmxHuLqo-ANkK2HnaWiDaSntumf6mmDt7Muf1U5BO8wntxuEGCp7z4RDqul_LOHEbg/exec";            // адрес веб-приложения Google Apps Script (…/exec)
+const START = "2026-12-15";     // первый день голосования
+const END   = "2026-12-30";     // последний день голосования
+const TAGS = ["Лучшие чашки","Душевные разговоры","Понимает с полуслова","Быстро и чётко","Всегда с улыбкой","Заботушка 🧡"];
+const STAFF = [
+ {id:"misha",name:"Миша"},{id:"danya",name:"Даня"},
+ {id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
+// Итоги: заполнить 31.12 (см. DEMO ниже)
+const RESULTS = null;
+// формат как DEMO ниже: {places:[{id,votes}…], noms:{"Номинация":"id"}}
+// =====================
+const KEY="intro_vote_2026", g=document.getElementById("grid"), go=document.getElementById("go");
+let pick=new Set();
+const dev=localStorage.getItem("intro_dev")||(()=>{const d=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());localStorage.setItem("intro_dev",d);return d})();
+STAFF.forEach(s=>{const b=document.createElement("button");b.className="c";b.innerHTML=`<img src="ph/${s.id}.jpg" alt="${s.name}"><b>${s.name}<img class="mo" src="mon/${s.id}.webp" alt=""></b><span class="ok">✓</span>`;
+ b.onclick=()=>{pick.has(s)?pick.delete(s):pick.add(s);b.classList.toggle("on",pick.has(s));const mo=b.querySelector(".mo");mo.classList.remove("idle");if(pick.has(s)){burst(b);navigator.vibrate&&navigator.vibrate(30);setTimeout(()=>pick.has(s)&&mo.classList.add("idle"),700)}g.classList.toggle("has",pick.size>0);go.disabled=!pick.size;go.textContent=pick.size>1?"Голосую за "+pick.size:"Голосую"};g.appendChild(b)});
+function burst(el){const m=el.querySelector(".mo"),r=m.getBoundingClientRect(),q=el.getBoundingClientRect();
+ for(let i=0;i<10;i++){const p=document.createElement("span");p.className="pt";p.textContent=["✦","🧡","✨","💙","⭐"][i%5];
+  p.style.left=(r.left-q.left+r.width/2-9)+"px";p.style.top=(r.top-q.top+r.height/2-9)+"px";
+  const a=Math.PI*(1+Math.random()),d=50+Math.random()*60;p.style.setProperty("--x",Math.cos(a)*d+"px");p.style.setProperty("--y",Math.sin(a)*d+"px");p.style.setProperty("--r",(Math.random()*120-60)+"deg");
+  el.appendChild(p);setTimeout(()=>p.remove(),950)}}
+function thanks(ids,again){const ss=STAFF.filter(x=>ids.split(",").includes(x.id));document.getElementById("dph").innerHTML=ss.map(x=>`<img src="ph/${x.id}.jpg" alt="">`).join("");const names=ss.map(x=>x.name).join(", ");
+ document.getElementById("dtxt").textContent=(again?`Ты уже проголосовал(а). Твой выбор: ${names}.`:`Голос засчитан. Твой выбор: ${names}.`)+" Итоги объявим 31 декабря прямо на этой странице. Заходи по тому же QR!";document.body.classList.add("voted")}
+function showResults(R){const r=R.places, nm=id=>(STAFF.find(x=>x.id===id)||{}).name, tot=r.reduce((a,x)=>a+x.votes,0);
+ const w=r[0];document.getElementById("win").innerHTML=`<div class="crown">👑</div><img src="ph/${w.id}.jpg" alt=""><b>${nm(w.id)}</b><i>по голосам гостей 2026</i>`;
+ document.getElementById("rows").innerHTML=`<h2 class="nh">Номинации</h2><div class="noms">`+TAGS.filter(t=>R.noms[t]).map(t=>`<div class="nom"><img src="ph/${R.noms[t]}.jpg" alt=""><small>${t}</small><b>${nm(R.noms[t])}</b></div>`).join("")+`</div>`;
+ document.body.classList.add("results")}
+// Итоги 31.12: places — по числу голосов (показываем только 1-е место, без цифр); noms — победитель каждой номинации по числу отметок гостей.
+const DEMO={places:[{id:"danya",votes:57},{id:"misha",votes:41},{id:"ilya",votes:38},{id:"roma",votes:29}],
+ noms:{"Лучшие чашки":"misha","Душевные разговоры":"danya","Понимает с полуслова":"misha","Быстро и чётко":"roma","Всегда с улыбкой":"ilya","Заботушка 🧡":"danya"}};
+const _n=new Date(), today=new Date(_n-_n.getTimezoneOffset()*6e4).toISOString().slice(0,10), prev=localStorage.getItem(KEY);
+if(RESULTS||location.search.includes("demo")) showResults(RESULTS||DEMO);
+else if(prev) thanks(prev,true);
+else if(!location.search.includes("test")&&(today<START||today>END)){document.querySelector(".vote").classList.add("closed");
+ document.getElementById("lead").textContent=today<START?"Голосование откроется "+START.split("-").reverse().join("."):"Голосование завершено! Итоги появятся здесь 31 декабря.";}
+const tags={};
+go.onclick=()=>{if(!pick.size)return;const w=document.getElementById("whos");w.innerHTML="";
+ STAFF.filter(x=>pick.has(x)).forEach(x=>{tags[x.id]=tags[x.id]||new Set();const d=document.createElement("div");d.className="who";
+  d.innerHTML=`<div class="hd"><img src="ph/${x.id}.jpg" alt=""><b>${x.name}</b></div><div class="chips"></div>`;
+  TAGS.forEach(t=>{const c=document.createElement("button");c.className="chip"+(tags[x.id].has(t)?" on":"");c.textContent=t;
+   c.onclick=()=>{tags[x.id].has(t)?tags[x.id].delete(t):tags[x.id].add(t);c.classList.toggle("on")};d.lastChild.appendChild(c)});w.appendChild(d)});
+ document.body.classList.add("s2");scrollTo(0,0)};
+const sendB=document.getElementById("send"), skipB=document.getElementById("skip");
+async function send(withTags){const sel=STAFF.filter(x=>pick.has(x)), ids=sel.map(x=>x.id).join(",");
+ sendB.disabled=skipB.disabled=true;sendB.textContent="Отправляю…";
+ try{if(ENDPOINT)await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({votes:sel.map(x=>({name:x.name,tags:withTags?[...(tags[x.id]||[])]:[]})),device:dev,ua:navigator.userAgent.slice(0,120),test:location.search.includes("test")})});
+  if(!location.search.includes("test"))localStorage.setItem(KEY,ids);document.body.classList.remove("s2");thanks(ids,false);scrollTo(0,0)}
+ catch(e){sendB.disabled=skipB.disabled=false;sendB.textContent="Отправить голос";alert("Не получилось отправить, попробуй ещё раз")}}
+sendB.onclick=()=>send(true);skipB.onclick=()=>send(false);
+</script></body></html>
