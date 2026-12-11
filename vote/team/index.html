@@ -44,7 +44,7 @@ body.voted .vote{display:none}body.voted .done{display:block}
 </main>
 <script>
 // ===== НАСТРОЙКИ =====
-const ENDPOINT = "";         // тот же адрес Apps Script, что и у гостевой голосовалки
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwjgmxHuLqo-ANkK2HnaWiDaSntumf6mmDt7Muf1U5BO8wntxuEGCp7z4RDqul_LOHEbg/exec";         // тот же адрес Apps Script, что и у гостевой голосовалки
 const END = "2026-12-30";
 const STAFF=[{id:"misha",name:"Миша"},{id:"danya",name:"Даня"},{id:"roma",name:"Рома"},{id:"ilya",name:"Илья"}];
 const VOTERS={"7d661331276bc3d75fc13e6b47ddcf919ec5445167668248d9bf324e4b40fbf2": "vova", "94e99ec272edb16ee91d9a801bcce3b481f741890ae3cbf68786a4033c69d070": "ksyusha", "11d733c54e4c6317336fd928742cb325bd45869a1053dd26d9944b1eaf27969f": "misha", "ac19d02c625fbc1597bedffb4717afadf57cee083fdd2d70683033cc6d60838b": "danya", "3f228bb9faad9a12d3e721dd7b55c5f990a2050a6eddc945d4d37d590606812d": "roma", "b2fad5606230d8f268bff44000938ca232c5ee271d3b1a7ce667195c32efafa4": "ilya"};     // sha256(личный ключ) -> кто голосует
