@@ -104,24 +104,29 @@ function openOrders(props) {
   const rows = rs(j.result);
   const openRows = rows.filter(r => !r.ClosedWTZ);
   const mine = openRows.filter(r => r.Company == null || String(r.Company) === point);
+  let nomS = null, locS = null; // Saby присылает описание полей вложенных записей только один раз
   return (mine.length ? mine : openRows).map(r => {
-    const loc = rec(r.LocationInfo) || {};
-    const items = rs(r.SaleNomenclatures).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
+    if (r.LocationInfo && r.LocationInfo.s) locS = r.LocationInfo.s;
+    if (r.SaleNomenclatures && r.SaleNomenclatures.s) nomS = r.SaleNomenclatures.s;
+    const loc = rec(r.LocationInfo, locS) || {};
+    const items = rs(r.SaleNomenclatures, nomS).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
     return { no: r.Number, opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', sum: num(r.TotalPrice), items: items };
   });
 }
 // recordset {s:[{n}],d:[[...]]} → массив объектов
-function rs(x) {
+function rs(x, fallbackS) {
   if (!x) return [];
   if (Array.isArray(x)) return x;
-  if (!x.s || !x.d) return [];
-  const names = x.s.map(f => f.n);
+  const S = x.s || fallbackS;
+  if (!S || !x.d) return [];
+  const names = S.map(f => f.n);
   return x.d.map(row => { const o = {}; names.forEach((n, i) => o[n] = row[i]); return o; });
 }
-function rec(x) {
+function rec(x, fallbackS) {
   if (!x) return null;
   if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return null; } }
-  if (x.s && x.d && !Array.isArray(x.d[0])) { const o = {}; x.s.forEach((f, i) => o[f.n] = x.d[i]); return o; }
+  const S = x.s || (x.d && fallbackS);
+  if (S && x.d && !Array.isArray(x.d[0])) { const o = {}; S.forEach((f, i) => o[f.n] = x.d[i]); return o; }
   return x;
 }
 
