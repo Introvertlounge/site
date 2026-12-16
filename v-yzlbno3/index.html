@@ -68,6 +68,7 @@ body.in #lock{display:none}body.in #app{display:block}
   <div class="k" style="color:#3A9EB6">Интроверт · только для своих</div>
   <h1>Выручка <span class="teal">смены</span></h1>
   <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="····">
+  <button id="go" style="margin-top:14px;width:100%;border-radius:14px;padding:15px;background:#3A9EB6;color:#0D0D0D;font:800 15px Montserrat;text-transform:uppercase;letter-spacing:.05em">Войти</button>
   <div id="err"></div>
 </div>
 <div id="app"><main>
@@ -185,10 +186,10 @@ function render(d){
 $("#all").onclick=()=>{showAll=!showAll;render(data)};
 $("#refresh").onclick=refresh;
 $("#logout").onclick=logout;
-$("#pin").addEventListener("input",async e=>{
-  const v=e.target.value.replace(/\D/g,"");e.target.value=v;$("#err").textContent="";
-  if(v.length>=4&&!e.target.busy){e.target.busy=true;await enter(v);e.target.busy=false}
-});
+$("#pin").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"");e.target.value=v;$("#err").textContent="";if(v.length===6)submit()});
+$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("#go").onclick=submit;
+async function submit(){const el=$("#pin"),v=el.value;if(v.length<4||el.busy)return;el.busy=true;$("#go").textContent="Проверяю…";await enter(v);$("#go").textContent="Войти";el.busy=false}
 (async()=>{ if(demo){await enter("0000");return}
   if(pin){ if(!(await enter(pin))){$("#pin").focus()} } else $("#pin").focus() })();
 
