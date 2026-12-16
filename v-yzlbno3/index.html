@@ -120,14 +120,14 @@ let pin=localStorage.getItem(KEY)||"", data=null, showAll=false, last=0, timer=n
 async function load(p){
   if(demo) return DEMO();
   if(!ENDPOINT) throw new Error("Скрипт ещё не подключён");
-  const r=await fetch(ENDPOINT+"?pin="+encodeURIComponent(p)+"&t="+Date.now(),{cache:"no-store"});
+  const r=await fetch(ENDPOINT,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:p})});
   return r.json();
 }
 async function enter(p){
   $("#err").textContent="";
   try{
     const d=await load(p);
-    if(!d.ok){ if(d.err==="pin"||d.err==="locked"){localStorage.removeItem(KEY);$("#err").textContent=d.err==="locked"?"Слишком много попыток, подожди 15 минут":"Неверный PIN";$("#pin").value="";return false}
+    if(!d.ok){ if(d.err==="pin"||d.err==="locked"){localStorage.removeItem(KEY);$("#err").textContent=d.err==="locked"?"Слишком много попыток, подожди 10 минут":"Неверный PIN";$("#pin").value="";return false}
       throw new Error(d.msg||d.err) }
     pin=p;localStorage.setItem(KEY,p);document.body.classList.add("in");render(d);startTimer();return true;
   }catch(e){

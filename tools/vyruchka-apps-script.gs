@@ -12,18 +12,24 @@ const TZ = 'Asia/Yekaterinburg';
 const AUTH_URL = 'https://online.sbis.ru/oauth/service/';
 const API = 'https://api.sbis.ru';
 const RPC = 'https://online.sbis.ru/service/';
-const MAX_FAILS = 10;          // неверных PIN подряд за 15 минут → блок
+const MAX_FAILS = 30;          // неверных PIN за 10 минут → временный блок
 const SNAP_SEC = 30;           // кэш итогов, чтобы не долбить Saby
 
-function doGet(e) {
-  const p = (e && e.parameter) || {};
+// PIN приходит в теле POST (text/plain JSON), чтобы не светиться в адресах и логах
+function doPost(e) {
+  let p = {};
+  try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) {}
+  return handle(p);
+}
+function doGet() { return out({ ok: false, err: 'pin' }); }
+function handle(p) {
   const props = PropertiesService.getScriptProperties();
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
   if (fails >= MAX_FAILS) return out({ ok: false, err: 'locked' });
   const pins = String(props.getProperty('PINS') || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!p.pin || pins.indexOf(String(p.pin)) < 0) {
-    cache.put('fails', String(fails + 1), 900);
+    cache.put('fails', String(fails + 1), 600);
     return out({ ok: false, err: 'pin' });
   }
   try {
