@@ -104,12 +104,11 @@ function openOrders(props) {
   const rows = rs(j.result);
   const openRows = rows.filter(r => !r.ClosedWTZ);
   const mine = openRows.filter(r => r.Company == null || String(r.Company) === point);
-  let nomS = null, locS = null; // Saby присылает описание полей вложенных записей только один раз
+  // Saby присылает описание полей вложенной записи (s) один раз, дальше только {f:N, d:…}
+  const F = {}, sch = x => { if (x && typeof x === 'object' && !Array.isArray(x)) { if (x.s && x.f != null) F[x.f] = x.s; return x.s || F[x.f]; } return null; };
   return (mine.length ? mine : openRows).map(r => {
-    if (r.LocationInfo && r.LocationInfo.s) locS = r.LocationInfo.s;
-    if (r.SaleNomenclatures && r.SaleNomenclatures.s) nomS = r.SaleNomenclatures.s;
-    const loc = rec(r.LocationInfo, locS) || {};
-    const items = rs(r.SaleNomenclatures, nomS).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
+    const loc = rec(r.LocationInfo, sch(r.LocationInfo)) || {};
+    const items = rs(r.SaleNomenclatures, sch(r.SaleNomenclatures)).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
     return { no: r.Number, opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', sum: num(r.TotalPrice), items: items };
   });
 }
