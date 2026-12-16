@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Выручка · Интроверт</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 14px/1.35 Montserrat,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+main{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 40px}
+.k{color:#9a978f;font:700 10px Montserrat;letter-spacing:.14em;text-transform:uppercase}
+.amber{color:#DEAA41}.teal{color:#3A9EB6}.muted{color:#9a978f}
+.card{background:#1B1B1B;border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* lock */
+#lock{display:flex;flex-direction:column;justify-content:center;min-height:100vh;max-width:360px;margin:0 auto;padding:24px;text-align:center}
+#lock h1{font:600 38px/1 Oswald;text-transform:uppercase;margin:8px 0 22px}
+#pin{width:100%;font:600 32px Oswald;letter-spacing:.5em;text-align:center;background:#1B1B1B;color:#F2EFE9;border:2px solid #2b2b2b;border-radius:16px;padding:14px 0 14px .5em;outline:none}
+#pin:focus{border-color:#3A9EB6}
+#err{color:#e06a5a;min-height:20px;margin-top:12px;font-size:13px}
+#app{display:none}
+body.in #lock{display:none}body.in #app{display:block}
+/* top */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font:800 13px Montserrat;letter-spacing:.18em}.logo span{color:#3A9EB6}
+#upd{font-size:11px;color:#9a978f;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3A9EB6;box-shadow:0 0 8px #3A9EB6}
+.dot.old{background:#DEAA41;box-shadow:0 0 8px #DEAA41}.dot.bad{background:#e06a5a;box-shadow:none}
+#refresh{width:34px;height:34px;border-radius:10px;background:#1B1B1B;font-size:17px;color:#9a978f}
+#refresh.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+/* hero */
+.big{font:600 50px/1 Oswald;margin-top:6px}
+.bar{height:8px;background:#262626;border-radius:4px;margin:14px 0 6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.sub{font-size:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:#1B1B1B;border-radius:14px;padding:12px}
+.tile b{display:block;font:700 21px Montserrat;margin-top:6px;white-space:nowrap}
+/* lists */
+.li{padding:10px 0;border-top:1px solid #262626}
+.li:first-of-type{border-top:0}
+.li .t{font-weight:700}
+.li .m{font-size:11px;color:#9a978f;margin-top:2px}
+.li .s{font-weight:700;white-space:nowrap}
+.li .its{display:none;font-size:12px;color:#d8d3ca;margin-top:8px}
+.li.op .its{display:block}
+.li .its div{display:flex;justify-content:space-between;padding:2px 0}
+.more{display:block;width:100%;text-align:center;margin-top:10px;font-weight:600;font-size:12px;color:#3A9EB6}
+.empty{color:#9a978f;font-size:12px;padding:4px 0}
+/* hours */
+.hrs{display:flex;gap:4px;height:130px;align-items:flex-end;margin-top:10px}
+.hrs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.hrs .b{position:relative;width:100%;flex:none}.hrs i{position:absolute;bottom:0;display:block;background:#3A9EB6;border-radius:4px 4px 0 0;min-height:2px;left:0;right:0}.hrs i.g{background:#333;left:-1px;right:-1px;opacity:.9}.hrs i.c{left:3px;right:3px}
+.hrs .now i.c{background:#DEAA41}
+.hrs small{font-size:9px;color:#9a978f}
+.hrs em{font-style:normal;font-size:10px;color:#9a978f}
+.ppl div{margin:8px 0}
+.ppl .ln{height:6px;background:#262626;border-radius:3px;margin-top:4px;overflow:hidden}
+.ppl .ln i{display:block;height:100%;background:#3A9EB6}
+#note{font-size:12px;color:#e06a5a;text-align:center;margin:-4px 0 12px;display:none}
+.out{display:block;margin:20px auto 0;color:#7d7870;font:600 12px Montserrat;text-decoration:underline}
+</style></head><body>
+<div id="lock">
+  <div class="k" style="color:#3A9EB6">Интроверт · только для своих</div>
+  <h1>Выручка <span class="teal">смены</span></h1>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="····">
+  <div id="err"></div>
+</div>
+<div id="app"><main>
+  <div class="top"><div class="logo">ИНТРО<span>ВЕРТ</span></div>
+    <div class="row" style="gap:10px"><div id="upd"><span class="dot"></span><span>…</span></div><button id="refresh" aria-label="Обновить">⟳</button></div></div>
+  <div id="note"></div>
+
+  <div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div><div class="k" id="shift">Смена</div><div class="big amber" id="total">—</div></div>
+      <div style="text-align:right;padding-top:2px"><div class="k">к прошлой неделе</div><div id="cmpP" style="font:700 18px Montserrat;margin-top:6px">—</div><div class="muted" id="cmpS" style="font-size:11px"></div></div>
+    </div>
+    <div class="bar"><i id="barC" style="background:#3A9EB6"></i><i id="barO" style="background:#3A9EB680"></i></div>
+    <div class="row sub muted"><span id="planP"></span><span id="planS"></span></div>
+    <div class="row sub" style="margin-top:10px"><span>Закрыто <b id="closedSum">—</b></span><span>Открыто <b class="amber" id="openSum">—</b></span></div>
+  </div>
+
+  <div class="card"><div class="row"><div class="k">По часам, тыс ₽</div><div class="muted" style="font-size:10px"><span class="teal">■</span> сегодня &nbsp;<span style="color:#4a4a4a">■</span> неделю назад</div></div><div class="hrs" id="hrs"></div></div>
+
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <div class="tile"><div class="k">Безнал</div><b id="bank">—</b></div>
+    <div class="tile"><div class="k">Наличные</div><b id="cash">—</b></div>
+    <div class="tile"><div class="k">Чеков</div><b id="cnt">—</b></div>
+    <div class="tile"><div class="k">Средний чек</div><b id="avg">—</b></div>
+  </div>
+  <div class="sub muted" id="disc" style="margin:-4px 4px 12px"></div>
+
+  <div class="card"><div class="row"><div class="k">Открытые столы</div><b class="amber" id="ocnt"></b></div><div id="open" style="margin-top:6px"></div></div>
+
+  <div class="card ppl"><div class="k">Кто сколько закрыл</div><div id="ppl"></div></div>
+
+  <div class="card"><div class="k">Закрытые чеки</div><div id="checks" style="margin-top:6px"></div><button class="more" id="all"></button></div>
+
+  <button class="out" id="logout">Выйти</button>
+</main></div>
+<script>
+// Адрес веб-приложения Google Apps Script (Deploy → Web app → URL …/exec)
+const ENDPOINT="";
+const PLAN=64516;           // план смены
+const REFRESH_MS=60000;     // автообновление раз в минуту
+const KEY="intro_vr_pin";
+
+const $=s=>document.querySelector(s);
+const f=x=>Math.round(x).toLocaleString("ru-RU").replace(/,/g," ");
+const rub=x=>f(x)+" ₽";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const demo=new URLSearchParams(location.search).has("demo");
+let pin=localStorage.getItem(KEY)||"", data=null, showAll=false, last=0, timer=null;
+
+async function load(p){
+  if(demo) return DEMO();
+  if(!ENDPOINT) throw new Error("Скрипт ещё не подключён");
+  const r=await fetch(ENDPOINT+"?pin="+encodeURIComponent(p)+"&t="+Date.now(),{cache:"no-store"});
+  return r.json();
+}
+async function enter(p){
+  $("#err").textContent="";
+  try{
+    const d=await load(p);
+    if(!d.ok){ if(d.err==="pin"||d.err==="locked"){localStorage.removeItem(KEY);$("#err").textContent=d.err==="locked"?"Слишком много попыток, подожди 15 минут":"Неверный PIN";$("#pin").value="";return false}
+      throw new Error(d.msg||d.err) }
+    pin=p;localStorage.setItem(KEY,p);document.body.classList.add("in");render(d);startTimer();return true;
+  }catch(e){
+    if(document.body.classList.contains("in")){showNote("Не удалось обновить: "+e.message);return true}
+    $("#err").textContent=e.message;return false;
+  }
+}
+function showNote(t){const n=$("#note");n.textContent=t;n.style.display=t?"block":"none";$("#upd .dot").className="dot bad"}
+async function refresh(){
+  $("#refresh").classList.add("spin");
+  try{const d=await load(pin); if(!d.ok){ if(d.err==="pin"){logout();return} throw new Error(d.msg||d.err)} showNote("");render(d)}
+  catch(e){showNote("Не удалось обновить: "+e.message)}
+  finally{$("#refresh").classList.remove("spin")}
+}
+function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)refresh()},REFRESH_MS)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("in")&&Date.now()-last>20000)refresh()});
+function logout(){localStorage.removeItem(KEY);pin="";clearInterval(timer);document.body.classList.remove("in");$("#pin").value="";$("#pin").focus()}
+
+function render(d){
+  data=d;last=Date.now();
+  const c=d.closed||{}, o=d.open||{list:[]}, tot=(c.sum||0)+(o.sum||0);
+  const u=new Date(d.updated);
+  $("#upd span:last-child").textContent="обновлено "+u.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  $("#upd .dot").className="dot"+((Date.now()-u)>5*60000?" old":"");
+  $("#shift").textContent=d.shift&&d.shift.no?`Смена №${d.shift.no} · с ${d.shift.opened}`:"Смена";
+  $("#total").textContent=rub(tot);
+  $("#barC").style.width=Math.min(100,(c.sum||0)/PLAN*100)+"%";
+  $("#barO").style.width=Math.max(0,Math.min(100,tot/PLAN*100)-Math.min(100,(c.sum||0)/PLAN*100))+"%";
+  $("#planP").textContent=Math.round(tot/PLAN*100)+"% плана смены";
+  $("#planS").textContent="план "+rub(PLAN);
+  $("#closedSum").textContent=rub(c.sum||0);$("#openSum").textContent=rub(o.sum||0);
+  $("#cnt").textContent=c.count||0;$("#avg").textContent=c.count?rub(c.sum/c.count):"—";$("#ocnt").textContent=(o.list||[]).length?(o.list.length+" на "+rub(o.sum)):"";
+  const pv=d.prev||{}; if(pv.sameTime){const p=Math.round((tot-pv.sameTime)/pv.sameTime*100);$("#cmpP").textContent=(p>=0?"+":"")+p+"%";$("#cmpP").className=p>=0?"teal":"amber";$("#cmpS").innerHTML=rub(pv.sameTime)+" к этому времени"+(pv.total?"<br>за всю смену "+rub(pv.total):"")}else{$("#cmpP").textContent="—";$("#cmpS").textContent=""}
+  // open
+  $("#open").innerHTML=(o.list||[]).length?o.list.slice().sort((a,b)=>a.opened<b.opened?-1:1).map(x=>`<div class="li op"><div class="row"><div><div class="t">${esc(x.table||"Без стола")}</div><div class="m">открыт ${esc(x.opened)}${x.waiter?" · "+esc(x.waiter):""}</div></div><div class="s amber">${rub(x.sum)}</div></div>
+    <div class="its">${(x.items||[]).map(i=>`<div><span>${esc(i.n)}${i.q>1?" × "+i.q:""}</span><span class="muted">${f(i.p*i.q)}</span></div>`).join("")}</div></div>`).join(""):`<div class="empty">${o.err?"Открытые столы сейчас не загрузились":"Открытых столов нет"}</div>`;
+  // pay
+  const b=c.bank||0,cs=c.cash||0;$("#bank").textContent=rub(b);$("#cash").textContent=rub(cs);
+  $("#disc").textContent=c.discount?"Скидки и бонусы: "+rub(c.discount):"";
+  // hours
+  const H=d.hours||{}, G=(d.prev&&d.prev.hours)||{};const hs=[...Object.keys(H),...Object.keys(G)].map(Number).map(h=>h<6?h+24:h);
+  const nowH=new Date().getHours(), nh=nowH<6?nowH+24:nowH;
+  const from=Math.min(14,...hs), to=Math.max(Math.min(nh,29),23,...hs);
+  const mx=Math.max(1,...Object.values(H),...Object.values(G));let hh="";
+  for(let x=from;x<=to;x++){const h=x%24,v=H[h]||0,g=G[h]||0;hh+=`<div class="${h===nowH?"now":""}"><small>${v?(v/1000).toFixed(1):""}</small><span class="b" style="height:${Math.max(v,g)/mx*100}px"><i class="g" style="height:${g/mx*100}px"></i><i class="c" style="height:${v/mx*100}px"></i></span><em>${h}</em></div>`}
+  $("#hrs").innerHTML=hh;
+  // checks
+  const ch=(d.checks||[]).slice().reverse(), n=showAll?ch.length:6;
+  $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.waiter?esc(x.waiter)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span></div></div><div class="s">${rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
+  $("#all").style.display=ch.length>6?"block":"none";$("#all").textContent=showAll?"Свернуть":`Все ${ch.length} чеков →`;
+  // people
+  const P=d.people||{};const pt=Object.values(P).reduce((a,b)=>a+b,0)||1;
+  $("#ppl").innerHTML=Object.entries(P).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><b>${rub(v)}</b></div><div class="ln"><i style="width:${v/pt*100}%"></i></div></div>`).join("")||'<div class="empty">—</div>';
+}
+$("#all").onclick=()=>{showAll=!showAll;render(data)};
+$("#refresh").onclick=refresh;
+$("#logout").onclick=logout;
+$("#pin").addEventListener("input",async e=>{
+  const v=e.target.value.replace(/\D/g,"");e.target.value=v;$("#err").textContent="";
+  if(v.length>=4&&!e.target.busy){e.target.busy=true;await enter(v);e.target.busy=false}
+});
+(async()=>{ if(demo){await enter("0000");return}
+  if(pin){ if(!(await enter(pin))){$("#pin").focus()} } else $("#pin").focus() })();
+
+function DEMO(){
+  const now=new Date();const iso=now.toISOString();
+  const checks=[],people={},hours={};
+  const T=["Стол 1","Стол 2","Стол 3","Бар 5","Куб 1","Випка","Пуфики","забар"],W=["Миша","Даня"];
+  let sum=0,bank=0,cash=0;
+  for(let i=0;i<32;i++){const h=14+Math.floor(i/3.6),m=(i*17)%60,s=[1250,1478,1600,1800,2100,2350,2600,2750,3100][i%9];const pay=i%5===0?"cash":"bank";
+    checks.push({no:6180+i,closed:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`,table:T[i%T.length],waiter:W[i%2],sum:s,pay});
+    sum+=s;pay==="cash"?cash+=s:bank+=s;people[W[i%2]]=(people[W[i%2]]||0)+s;hours[h]=(hours[h]||0)+s}
+  const open=[{table:"Бар 5",opened:"21:12",waiter:"Миша",sum:2310,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Bud 450 мл",q:2,p:355}]},
+    {table:"Випка",opened:"22:45",waiter:"Даня",sum:2800,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Чай Да Хун Пао",q:1,p:1200}]},
+    {table:"Куб 1",opened:"23:12",waiter:"Миша",sum:1750,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Лимонад",q:1,p:150}]}];
+  return {ok:true,updated:iso,shift:{no:155,opened:"14:10"},closed:{sum,count:32,bank,cash,discount:2453},
+    open:{sum:open.reduce((a,b)=>a+b.sum,0),list:open},checks,hours,people,
+    prev:{sameTime:58120,total:66310,hours:{14:1800,15:4200,16:6100,17:5200,18:7400,19:8800,20:9100,21:8300,22:5400,23:1820,0:4100,1:2900}}};
+}
+</script>
+</body></html>
