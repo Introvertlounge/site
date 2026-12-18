@@ -75,7 +75,7 @@ function sales(props, from, to) {
   let all = [], page = 0;
   while (page < 20) {
     const url = API + '/retail/order/list?pointId=' + point + '&fromDateTime=' + encodeURIComponent(fmt(from, 'yyyy-MM-dd HH:mm:ss')) +
-      (to ? '&toDateTime=' + encodeURIComponent(fmt(to, 'yyyy-MM-dd HH:mm:ss')) : '') + '&pageSize=100&page=' + page;
+      (to ? '&toDateTime=' + encodeURIComponent(fmt(to, 'yyyy-MM-dd HH:mm:ss')) : '') + '&pageSize=100&needDiscountInfo=true&page=' + page;
     const j = call(props, a => UrlFetchApp.fetch(url, { headers: { 'X-SBISAccessToken': a.token }, muteHttpExceptions: true }));
     const o = j.orders || [];
     all = all.concat(o);
@@ -86,6 +86,17 @@ function sales(props, from, to) {
 }
 const shiftOf = o => { const p = (o.Payments || [])[0]; return p ? String(p.ShiftNumber || p.Shift || '') : ''; };
 const num = x => Number(x) || 0;
+// Скидки чека по видам: бонусы (списание бонусов гостем) прибавляем к выручке, психологов — нет
+function discOf(o) {
+  const r = { bonus: 0, psych: 0, other: 0 };
+  (o.DiscountInfo || []).forEach(d => {
+    const v = num(d.Value), n = String(d.Name || '').toLowerCase();
+    if (n.indexOf('бонус') >= 0) r.bonus += v; else if (n.indexOf('психолог') >= 0) r.psych += v; else r.other += v;
+  });
+  if (!(o.DiscountInfo || []).length) r.other = num(o.TotalDiscount);
+  return r;
+}
+const revOf = o => num(o.TotalPrice) + discOf(o).bonus; // выручка для ЗП
 
 /* ---------- открытые столы (внутренний метод SaleOrder.List) ---------- */
 function openOrders(props) {
@@ -140,15 +151,16 @@ function build(props) {
   list.forEach(o => { const s = shiftOf(o); if (s && (!shift || Number(s) > Number(shift))) shift = s; });
   const cur = list.filter(o => shiftOf(o) === shift).sort((a, b) => String(a.ClosedWTZ).localeCompare(String(b.ClosedWTZ)));
 
-  const closed = { sum: 0, count: cur.length, bank: 0, cash: 0, discount: 0 };
+  const closed = { sum: 0, count: cur.length, bank: 0, cash: 0, discount: 0, bonus: 0, psych: 0, otherDisc: 0 };
   const hours = {}, people = {}, checks = [];
   cur.forEach(o => {
-    const s = num(o.TotalPrice); closed.sum += s; closed.discount += num(o.TotalDiscount);
+    const s = num(o.TotalPrice), dc = discOf(o), rv = s + dc.bonus; closed.sum += s; closed.discount += num(o.TotalDiscount);
+    closed.bonus += dc.bonus; closed.psych += dc.psych; closed.otherDisc += dc.other;
     let b = 0, c = 0; (o.Payments || []).forEach(p => { b += num(p.BankSum); c += num(p.CashSum); });
     closed.bank += b; closed.cash += c;
-    const h = Number(String(o.ClosedWTZ).slice(11, 13)); hours[h] = (hours[h] || 0) + s;
-    const w = o.SellerName || '—'; people[w] = (people[w] || 0) + s;
-    checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', sum: s, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
+    const h = Number(String(o.ClosedWTZ).slice(11, 13)); hours[h] = (hours[h] || 0) + rv;
+    const w = o.SellerName || '—'; people[w] = (people[w] || 0) + rv;
+    checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', sum: s, bonus: dc.bonus, psych: dc.psych, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
   });
   const start = cur.length ? cur.map(o => o.OpenedWTZ || o.DateWTZ).sort()[0] : null;
 
@@ -163,7 +175,7 @@ function build(props) {
       const ws = pl.filter(o => shiftOf(o) === ps), cut = new Date(now.getTime() - 7 * 864e5);
       prev = { total: 0, sameTime: 0, hours: {} };
       ws.forEach(o => {
-        const v = num(o.TotalPrice), t = parse(o.ClosedWTZ); prev.total += v;
+        const v = revOf(o), t = parse(o.ClosedWTZ); prev.total += v;
         if (t && t <= cut) prev.sameTime += v;
         const h = Number(String(o.ClosedWTZ).slice(11, 13)); prev.hours[h] = (prev.hours[h] || 0) + v;
       });
