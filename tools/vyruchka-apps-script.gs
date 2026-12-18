@@ -33,10 +33,12 @@ function handle(p) {
     return out({ ok: false, err: 'pin' });
   }
   try {
-    const hit = cache.get('snap');
+    const back = Math.max(0, Math.min(60, Math.floor(Number(p.back) || 0)));
+    const key = 'snap' + back;
+    const hit = cache.get(key);
     if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-    const res = JSON.stringify(build(props));
-    cache.put('snap', res, SNAP_SEC);
+    const res = JSON.stringify(build(props, back));
+    cache.put(key, res, back ? 600 : SNAP_SEC);
     return ContentService.createTextOutput(res).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return out({ ok: false, err: 'saby', msg: String(err && err.message || err).slice(0, 200) });
@@ -82,7 +84,7 @@ function sales(props, from, to) {
     if (o.length < 100) break;
     page++;
   }
-  return all.filter(o => !o.Deleted && !o.Return);
+  return all.filter(o => !o.Deleted);
 }
 const shiftOf = o => { const p = (o.Payments || [])[0]; return p ? String(p.ShiftNumber || p.Shift || '') : ''; };
 const num = x => Number(x) || 0;
@@ -141,38 +143,51 @@ function rec(x, fallbackS) {
 }
 
 /* ---------- итог ---------- */
-function build(props) {
+function build(props, back) {
+  back = back || 0;
   const now = new Date();
-  // текущая смена: максимальный номер смены с вчерашнего полудня
+  // последняя смена: максимальный номер смены с вчерашнего полудня
   const y = new Date(now.getTime() - 864e5);
-  const from = parse(fmt(y, 'yyyy-MM-dd') + ' 12:00:00');
-  const list = sales(props, from, null);
-  let shift = '';
-  list.forEach(o => { const s = shiftOf(o); if (s && (!shift || Number(s) > Number(shift))) shift = s; });
-  const cur = list.filter(o => shiftOf(o) === shift).sort((a, b) => String(a.ClosedWTZ).localeCompare(String(b.ClosedWTZ)));
+  const recent = sales(props, parse(fmt(y, 'yyyy-MM-dd') + ' 12:00:00'), null);
+  let last = 0;
+  recent.forEach(o => { const s = Number(shiftOf(o)); if (s > last) last = s; });
+  const firstOpen = l => l.length ? l.map(o => o.OpenedWTZ || o.DateWTZ).sort()[0] : null;
+  let list = recent, target = String(last), anchor = null;
+  if (back > 0) {
+    const ls = firstOpen(recent.filter(o => shiftOf(o) === String(last)));
+    anchor = new Date((ls ? parse(ls).getTime() : now.getTime()) - back * 864e5);
+    list = sales(props, new Date(anchor.getTime() - 8 * 36e5), new Date(anchor.getTime() + 20 * 36e5));
+    // номер смены: самая частая в окне вокруг того дня
+    const cnt = {}; list.forEach(o => { const s = shiftOf(o); if (s) cnt[s] = (cnt[s] || 0) + 1; });
+    target = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
+  }
+  const all = list.filter(o => shiftOf(o) === target);
+  const returns = all.filter(o => o.Return).map(o => ({ no: o.Number, closed: hm(o.ClosedWTZ), sum: num(o.TotalPrice), waiter: o.SellerName || '' }));
+  const cur = all.filter(o => !o.Return).sort((a, b) => String(a.ClosedWTZ).localeCompare(String(b.ClosedWTZ)));
 
   const closed = { sum: 0, count: cur.length, bank: 0, cash: 0, discount: 0, bonus: 0, psych: 0, otherDisc: 0 };
-  const hours = {}, people = {}, checks = [];
+  const hours = {}, checks = [];
   cur.forEach(o => {
     const s = num(o.TotalPrice), dc = discOf(o), rv = s + dc.bonus; closed.sum += s; closed.discount += num(o.TotalDiscount);
     closed.bonus += dc.bonus; closed.psych += dc.psych; closed.otherDisc += dc.other;
     let b = 0, c = 0; (o.Payments || []).forEach(p => { b += num(p.BankSum); c += num(p.CashSum); });
     closed.bank += b; closed.cash += c;
     const h = Number(String(o.ClosedWTZ).slice(11, 13)); hours[h] = (hours[h] || 0) + rv;
-    const w = o.SellerName || '—'; people[w] = (people[w] || 0) + rv;
     checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', sum: s, bonus: dc.bonus, psych: dc.psych, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
   });
-  const start = cur.length ? cur.map(o => o.OpenedWTZ || o.DateWTZ).sort()[0] : null;
+  const start = firstOpen(cur);
+  const end = cur.length ? String(cur[cur.length - 1].ClosedWTZ) : null;
 
-  // неделю назад: та же смена (по дню недели), к этому же времени
+  // неделю назад: та же смена (по дню недели); для текущей — к этому же времени
   let prev = null;
   try {
     if (start) {
       const s0 = new Date(parse(start).getTime() - 7 * 864e5);
-      const pl = sales(props, new Date(s0.getTime() - 3 * 36e5), new Date(s0.getTime() + 18 * 36e5));
+      const pl = sales(props, new Date(s0.getTime() - 3 * 36e5), new Date(s0.getTime() + 18 * 36e5)).filter(o => !o.Return);
       const cnt = {}; pl.forEach(o => { const s = shiftOf(o); cnt[s] = (cnt[s] || 0) + 1; });
       const ps = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-      const ws = pl.filter(o => shiftOf(o) === ps), cut = new Date(now.getTime() - 7 * 864e5);
+      const ws = pl.filter(o => shiftOf(o) === ps);
+      const cut = new Date((back ? parse(end).getTime() : now.getTime()) - 7 * 864e5);
       prev = { total: 0, sameTime: 0, hours: {} };
       ws.forEach(o => {
         const v = revOf(o), t = parse(o.ClosedWTZ); prev.total += v;
@@ -183,15 +198,17 @@ function build(props) {
   } catch (e) { prev = null; }
 
   let open = [], openErr = '';
-  try { open = openOrders(props); } catch (e) { openErr = String(e.message || e).slice(0, 150); }
+  if (!back) { try { open = openOrders(props); } catch (e) { openErr = String(e.message || e).slice(0, 150); } }
+  // смена закончилась: прошлый день или нет открытых столов и последний чек больше часа назад
+  const ended = back > 0 || (!open.length && end && (now - parse(end)) > 36e5);
 
   return {
-    ok: true, updated: now.toISOString(),
-    shift: { no: shift, opened: start ? hm(start) : '' },
+    ok: true, updated: now.toISOString(), back: back,
+    shift: { no: target, opened: start ? hm(start) : '', date: start ? start.slice(8, 10) + '.' + start.slice(5, 7) : '', closedAt: end ? hm(end) : '', ended: !!ended },
     closed: closed, open: { sum: open.reduce((a, b) => a + b.sum, 0), list: open, err: openErr },
-    checks: checks, hours: hours, people: people, prev: prev
+    checks: checks, returns: returns, hours: hours, prev: prev
   };
 }
 
 /* Проверка из редактора: Run → test (смотреть Execution log). PIN не нужен. */
-function test() { Logger.log(JSON.stringify(build(PropertiesService.getScriptProperties())).slice(0, 3000)); }
+function test() { const P = PropertiesService.getScriptProperties(); Logger.log(JSON.stringify(build(P, 0)).slice(0, 2000)); Logger.log(JSON.stringify(build(P, 1)).slice(0, 1500)); }
