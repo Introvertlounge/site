@@ -171,7 +171,7 @@ function render(d){
   $("#cnt").textContent=c.count||0;$("#avg").textContent=c.count?rub(cr/c.count):"—";$("#ocnt").textContent=(o.list||[]).length?(o.list.length+" на "+rub(o.sum)):"";
   const pv=d.prev||{}; if(live?pv.sameTime:pv.total){const base=live?pv.sameTime:pv.total, p=Math.round((tot-base)/base*100);$("#cmpP").textContent=(p>=0?"+":"")+p+"%";$("#cmpP").className=p>=0?"teal":"amber";$("#cmpS").innerHTML=live?rub(pv.sameTime)+" к этому времени"+(pv.total?"<br>за всю смену "+rub(pv.total):""):"за всю смену "+rub(pv.total)}else{$("#cmpP").textContent="—";$("#cmpS").textContent=""}
   // open
-  $("#open").innerHTML=(o.list||[]).length?o.list.slice().sort((a,b)=>a.opened<b.opened?-1:1).map(x=>`<div class="li op"><div class="row"><div><div class="t">${esc(x.table||"Без стола")}</div><div class="m">открыт ${esc(x.opened)}${x.waiter?" · "+esc(x.waiter):""}</div></div><div class="s amber">${rub(x.sum)}</div></div>
+  $("#open").innerHTML=(o.list||[]).length?o.list.slice().sort((a,b)=>a.opened<b.opened?-1:1).map(x=>`<div class="li op"><div class="row"><div><div class="t">${esc(x.table||"Без стола")}</div><div class="m">открыт ${esc(x.opened)}${x.guest?" · "+esc(x.guest):""}</div></div><div class="s amber">${rub(x.sum)}</div></div>
     <div class="its">${(x.items||[]).map(i=>`<div><span>${esc(i.n)}${i.q>1?" × "+i.q:""}</span><span class="muted">${f(i.p*i.q)}</span></div>`).join("")}</div></div>`).join(""):`<div class="empty">${o.err?"Открытые столы сейчас не загрузились":"Открытых столов нет"}</div>`;
   // pay
   const b=c.bank||0,cs=c.cash||0;$("#bank").textContent=rub(b);$("#cash").textContent=rub(cs);
@@ -185,7 +185,7 @@ function render(d){
   $("#hrs").innerHTML=hh;
   // checks
   const ch=(d.checks||[]).concat((d.returns||[]).map(r=>Object.assign({ret:true},r))).sort((a,b)=>a.closed<b.closed?-1:1).reverse(), n=showAll?ch.length:6;
-  $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.waiter?esc(x.waiter)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span>${x.bonus?` · <span class="amber">бонусы ${f(x.bonus)}</span>`:""}${x.psych?" · психологи −"+f(x.psych):""}</div></div><div class="s">${x.ret?'<span style="color:#e06a5a">возврат '+rub(x.sum)+'</span>':rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
+  $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.guest?esc(x.guest)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span>${x.bonus?` · <span class="amber">бонусы ${f(x.bonus)}</span>`:""}${x.psych?" · психологи −"+f(x.psych):""}</div></div><div class="s">${x.ret?'<span style="color:#e06a5a">возврат '+rub(x.sum)+'</span>':rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
   $("#all").style.display=ch.length>6?"block":"none";$("#all").textContent=showAll?"Свернуть":`Все ${ch.length} чеков →`;
 }
 $("#all").onclick=()=>{showAll=!showAll;render(data)};
@@ -206,9 +206,9 @@ function DEMO(){
   const T=["Стол 1","Стол 2","Стол 3","Бар 5","Куб 1","Випка","Пуфики","забар"],W=["Миша","Даня"];
   let sum=0,bank=0,cash=0;
   for(let i=0;i<32;i++){const h=14+Math.floor(i/3.6),m=(i*17)%60,s=[1250,1478,1600,1800,2100,2350,2600,2750,3100][i%9];const pay=i%5===0?"cash":"bank";
-    checks.push({bonus:i===7?470:0,psych:i===12?300:0,no:6180+i,closed:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`,table:T[i%T.length],waiter:W[i%2],sum:s,pay});
+    checks.push({bonus:i===7?470:0,psych:i===12?300:0,no:6180+i,closed:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`,table:T[i%T.length],guest:i%3?"Гость "+(i%7)+".":"",sum:s,pay});
     sum+=s;pay==="cash"?cash+=s:bank+=s;people[W[i%2]]=(people[W[i%2]]||0)+s;hours[h]=(hours[h]||0)+s}
-  const open=[{table:"Бар 5",opened:"21:12",waiter:"Миша",sum:2310,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Bud 450 мл",q:2,p:355}]},
+  const open=[{table:"Бар 5",opened:"21:12",guest:"Марина М.",sum:2310,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Bud 450 мл",q:2,p:355}]},
     {table:"Випка",opened:"22:45",waiter:"Даня",sum:2800,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Чай Да Хун Пао",q:1,p:1200}]},
     {table:"Куб 1",opened:"23:12",waiter:"Миша",sum:1750,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Лимонад",q:1,p:150}]}];
   return {ok:true,back,updated:iso,returns:back?[]:[{no:6199,closed:"20:15",sum:450,waiter:"Миша"}],shift:{no:155-back,opened:"14:10",date:"16.12",closedAt:"01:34",ended:back>0},closed:{sum,count:32,bank,cash,discount:3845,bonus:2945,psych:900,otherDisc:0},

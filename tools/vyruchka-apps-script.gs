@@ -122,7 +122,7 @@ function openOrders(props) {
   return (mine.length ? mine : openRows).map(r => {
     const loc = rec(r.LocationInfo, sch(r.LocationInfo)) || {};
     const items = rs(r.SaleNomenclatures, sch(r.SaleNomenclatures)).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
-    return { no: r.Number, opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', sum: num(r.TotalPrice), items: items };
+    return { no: r.Number, opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', guest: r.CustomerName || '', sum: num(r.TotalPrice), items: items };
   });
 }
 // recordset {s:[{n}],d:[[...]]} → массив объектов
@@ -173,7 +173,7 @@ function build(props, back) {
     let b = 0, c = 0; (o.Payments || []).forEach(p => { b += num(p.BankSum); c += num(p.CashSum); });
     closed.bank += b; closed.cash += c;
     const h = Number(String(o.ClosedWTZ).slice(11, 13)); hours[h] = (hours[h] || 0) + rv;
-    checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', sum: s, bonus: dc.bonus, psych: dc.psych, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
+    checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', guest: o.CustomerName || '', sum: s, bonus: dc.bonus, psych: dc.psych, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
   });
   const start = firstOpen(cur);
   const end = cur.length ? String(cur[cur.length - 1].ClosedWTZ) : null;
