@@ -212,3 +212,68 @@ function build(props, back) {
 
 /* Проверка из редактора: Run → test (смотреть Execution log). PIN не нужен. */
 function test() { const P = PropertiesService.getScriptProperties(); Logger.log(JSON.stringify(build(P, 0)).slice(0, 2000)); Logger.log(JSON.stringify(build(P, 1)).slice(0, 1500)); }
+
+/* ---------- Telegram: утренний отчёт по прошлой смене ----------
+ * Свойства скрипта: TG_TOKEN (токен от @BotFather), TG_CHAT (заполнится сам в tgSetup).
+ * Один раз: написать боту «Старт», затем в редакторе запустить tgSetup —
+ * он найдёт чат, поставит ежедневный запуск в 8:00 (часовой пояс проекта) и пришлёт пробный отчёт.
+ */
+const PLAN = 64516;
+const PAGE_URL = 'https://introvertlounge.ru/v-yzlbno3/';
+
+function tgSend(text) {
+  const P = PropertiesService.getScriptProperties();
+  const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + P.getProperty('TG_TOKEN') + '/sendMessage', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ chat_id: P.getProperty('TG_CHAT'), text: text, parse_mode: 'HTML', disable_web_page_preview: true })
+  });
+  if (r.getResponseCode() !== 200) throw new Error('Telegram ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 150));
+}
+
+function tgSetup() {
+  const P = PropertiesService.getScriptProperties();
+  const tok = P.getProperty('TG_TOKEN');
+  if (!tok) throw new Error('Нет свойства TG_TOKEN');
+  const u = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/getUpdates', { muteHttpExceptions: true }).getContentText());
+  const chats = (u.result || []).map(x => (x.message || x.my_chat_member || {}).chat).filter(c => c && c.type === 'private');
+  if (!chats.length && !P.getProperty('TG_CHAT')) throw new Error('Напишите боту «Старт» и запустите tgSetup ещё раз');
+  if (chats.length) P.setProperty('TG_CHAT', String(chats[chats.length - 1].id));
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dailyReport').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('dailyReport').timeBased().everyDays(1).atHour(8).nearMinute(0).inTimezone(TZ).create();
+  dailyReport(true);
+}
+
+function dailyReport(force) {
+  const P = PropertiesService.getScriptProperties();
+  const d = build(P, 0);
+  const sh = d.shift || {};
+  if (!sh.no) return;
+  if (!force && P.getProperty('TG_LAST') === String(sh.no)) return; // эту смену уже присылали
+  tgSend(reportText(d));
+  P.setProperty('TG_LAST', String(sh.no));
+}
+
+function reportText(d) {
+  const f = x => Math.round(x).toLocaleString('ru-RU').replace(/[\u00a0,]/g, ' ');
+  const c = d.closed, sh = d.shift, rev = c.sum + c.bonus;
+  const pct = Math.round(rev / PLAN * 100);
+  let peakH = null, peakV = 0; Object.keys(d.hours || {}).forEach(h => { if (d.hours[h] > peakV) { peakV = d.hours[h]; peakH = Number(h); } });
+  const L = [];
+  L.push('<b>Интроверт · смена №' + sh.no + ' · ' + sh.date + '</b>');
+  L.push(sh.opened + '–' + sh.closedAt + (sh.ended ? '' : ' (смена ещё идёт)'));
+  L.push('');
+  L.push('💰 <b>Выручка: ' + f(rev) + ' ₽</b>');
+  L.push('касса ' + f(c.sum) + ' + бонусы ' + f(c.bonus));
+  L.push('план ' + f(PLAN) + ' — ' + pct + '% ' + (pct >= 100 ? '✅' : '⚠️'));
+  if (d.prev && d.prev.total) { const p = Math.round((rev - d.prev.total) / d.prev.total * 100); L.push('неделю назад: ' + f(d.prev.total) + ' (' + (p >= 0 ? '+' : '') + p + '%)'); }
+  L.push('');
+  L.push('💳 безнал ' + f(c.bank) + ' · 💵 нал ' + f(c.cash));
+  L.push('🧾 ' + c.count + ' чеков · средний ' + (c.count ? f(rev / c.count) : 0) + ' ₽');
+  L.push('🎁 бонусы ' + f(c.bonus) + (c.psych ? ' · психологам ' + f(c.psych) : '') + (c.otherDisc ? ' · другие скидки ' + f(c.otherDisc) : ''));
+  if (peakH != null) L.push('⏰ пик: ' + peakH + ':00–' + ((peakH + 1) % 24) + ':00, ' + f(peakV) + ' ₽');
+  if ((d.returns || []).length) L.push('↩️ возвраты: ' + d.returns.length + ' на ' + f(d.returns.reduce((a, b) => a + b.sum, 0)) + ' ₽ (в сумму не входят)');
+  if ((d.open && d.open.list || []).length) L.push('🍽 открыто столов: ' + d.open.list.length + ' на ' + f(d.open.sum) + ' ₽');
+  L.push('');
+  L.push('<a href="' + PAGE_URL + '">Открыть страницу</a>');
+  return L.join('\n');
+}
