@@ -122,7 +122,7 @@ function openOrders(props) {
   return (mine.length ? mine : openRows).map(r => {
     const loc = rec(r.LocationInfo, sch(r.LocationInfo)) || {};
     const items = rs(r.SaleNomenclatures, sch(r.SaleNomenclatures)).map(i => ({ n: i.Name, q: num(i.Quantity) || 1, p: num(i.TotalPrice) / (num(i.Quantity) || 1) }));
-    return { no: r.Number, opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', guest: r.CustomerName || '', sum: num(r.TotalPrice), items: items };
+    return { no: r.Number, at: String(r.DateWTZ || r.OpenedWTZ || ''), opened: hm(r.DateWTZ || r.OpenedWTZ), table: loc.name || '', waiter: r.SellerName || '', guest: r.CustomerName || '', sum: num(r.TotalPrice), items: items };
   });
 }
 // recordset {s:[{n}],d:[[...]]} → массив объектов
@@ -144,7 +144,7 @@ function rec(x, fallbackS) {
 
 /* ---------- итог ---------- */
 function build(props, back) {
-  back = back || 0;
+  back = back || 0; const d0 = back;
   const now = new Date();
   // последняя смена: максимальный номер смены с вчерашнего полудня
   const y = new Date(now.getTime() - 864e5);
@@ -153,6 +153,20 @@ function build(props, back) {
   recent.forEach(o => { const s = Number(shiftOf(o)); if (s > last) last = s; });
   const firstOpen = l => l.length ? l.map(o => o.OpenedWTZ || o.DateWTZ).sort()[0] : null;
   let list = recent, target = String(last), anchor = null;
+  // открытые столы (только для текущей смены)
+  let open = [], openErr = '';
+  { try { open = openOrders(props); } catch (e) { openErr = String(e.message || e).slice(0, 150); } }
+  // новая смена уже открыла столы, но ещё не закрыла ни одного чека:
+  // первый открытый стол позже последнего чека прошлой смены больше чем на 3 часа
+  let fresh = null;
+  if (open.length) {
+    const t0 = open.map(x => x.at).filter(Boolean).sort()[0];
+    const lastEnd = recent.filter(o => shiftOf(o) === target).map(o => String(o.ClosedWTZ)).sort().pop();
+    if (t0 && (!lastEnd || parse(t0) - parse(lastEnd) > 3 * 36e5)) fresh = t0;
+  }
+  if (fresh && back > 0) back--; // «‹» с новой смены ведёт сначала на последнюю закрытую
+  else if (fresh) target = String(last + 1);
+  if (d0 > 0) { open = []; fresh = null; }
   if (back > 0) {
     const ls = firstOpen(recent.filter(o => shiftOf(o) === String(last)));
     anchor = new Date((ls ? parse(ls).getTime() : now.getTime()) - back * 864e5);
@@ -161,7 +175,7 @@ function build(props, back) {
     const cnt = {}; list.forEach(o => { const s = shiftOf(o); if (s) cnt[s] = (cnt[s] || 0) + 1; });
     target = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
   }
-  const all = list.filter(o => shiftOf(o) === target);
+  const all = fresh ? [] : list.filter(o => shiftOf(o) === target);
   const returns = all.filter(o => o.Return).map(o => ({ no: o.Number, closed: hm(o.ClosedWTZ), sum: num(o.TotalPrice), waiter: o.SellerName || '' }));
   const cur = all.filter(o => !o.Return).sort((a, b) => String(a.ClosedWTZ).localeCompare(String(b.ClosedWTZ)));
 
@@ -175,7 +189,7 @@ function build(props, back) {
     const h = Number(String(o.ClosedWTZ).slice(11, 13)); hours[h] = (hours[h] || 0) + rv;
     checks.push({ no: o.Number, closed: hm(o.ClosedWTZ), table: '', waiter: o.SellerName || '', guest: o.CustomerName || '', sum: s, bonus: dc.bonus, psych: dc.psych, pay: b && c ? 'mix' : (c ? 'cash' : 'bank') });
   });
-  const start = firstOpen(cur);
+  const start = fresh || firstOpen(cur);
   const end = cur.length ? String(cur[cur.length - 1].ClosedWTZ) : null;
 
   // неделю назад: та же смена (по дню недели); для текущей — к этому же времени
@@ -187,7 +201,7 @@ function build(props, back) {
       const cnt = {}; pl.forEach(o => { const s = shiftOf(o); cnt[s] = (cnt[s] || 0) + 1; });
       const ps = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
       const ws = pl.filter(o => shiftOf(o) === ps);
-      const cut = new Date((back ? parse(end).getTime() : now.getTime()) - 7 * 864e5);
+      const cut = new Date((d0 && end ? parse(end).getTime() : now.getTime()) - 7 * 864e5);
       prev = { total: 0, sameTime: 0, hours: {} };
       ws.forEach(o => {
         const v = revOf(o), t = parse(o.ClosedWTZ); prev.total += v;
@@ -197,13 +211,11 @@ function build(props, back) {
     }
   } catch (e) { prev = null; }
 
-  let open = [], openErr = '';
-  if (!back) { try { open = openOrders(props); } catch (e) { openErr = String(e.message || e).slice(0, 150); } }
   // смена закончилась: прошлый день или нет открытых столов и последний чек больше часа назад
-  const ended = back > 0 || (!open.length && end && (now - parse(end)) > 36e5);
+  const ended = d0 > 0 || (!open.length && end && (now - parse(end)) > 36e5);
 
   return {
-    ok: true, updated: now.toISOString(), back: back,
+    ok: true, updated: now.toISOString(), back: d0,
     shift: { no: target, opened: start ? hm(start) : '', date: start ? start.slice(8, 10) + '.' + start.slice(5, 7) : '', closedAt: end ? hm(end) : '', ended: !!ended },
     closed: closed, open: { sum: open.reduce((a, b) => a + b.sum, 0), list: open, err: openErr },
     checks: checks, returns: returns, hours: hours, prev: prev
