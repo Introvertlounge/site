@@ -61,6 +61,10 @@ body.in #lock{display:none}body.in #app{display:block}
 .ppl div{margin:8px 0}
 .ppl .ln{height:6px;background:#262626;border-radius:3px;margin-top:4px;overflow:hidden}
 .ppl .ln i{display:block;height:100%;background:#3A9EB6}
+/* nav */
+.nav{display:flex;align-items:center;gap:8px;margin:-4px -4px 0}
+.nav button{width:36px;height:36px;border-radius:8px;background:#262626;color:#F2EFE9;font:700 18px/1 Montserrat}
+.nav button:disabled{opacity:.25}
 #note{font-size:12px;color:#e06a5a;text-align:center;margin:-4px 0 12px;display:none}
 .out{display:block;margin:20px auto 0;color:#7d7870;font:600 12px Montserrat;text-decoration:underline}
 </style></head><body>
@@ -77,16 +81,18 @@ body.in #lock{display:none}body.in #app{display:block}
   <div id="note"></div>
 
   <div class="card">
-    <div class="row" style="align-items:flex-start">
-      <div><div class="k" id="shift">Смена</div><div class="big amber" id="total">—</div></div>
-      <div style="text-align:right;padding-top:2px"><div class="k">к прошлой неделе</div><div id="cmpP" style="font:700 18px Montserrat;margin-top:6px">—</div><div class="muted" id="cmpS" style="font-size:11px"></div></div>
+    <div class="nav"><button id="prevS" aria-label="Предыдущая смена">‹</button><div style="flex:1;text-align:center"><div class="k" id="shift" style="color:#F2EFE9">Смена</div><div class="sub muted" id="shiftT" style="margin-top:2px"></div></div><button id="nextS" aria-label="Следующая смена">›</button></div>
+    <div class="row" style="align-items:flex-start;margin-top:14px">
+      <div><div class="big amber" id="total">—</div></div>
+      <div style="text-align:right;padding-top:2px"><div class="k">к неделе назад</div><div id="cmpP" style="font:700 18px Montserrat;margin-top:6px">—</div><div class="muted" id="cmpS" style="font-size:11px"></div></div>
     </div>
     <div class="bar"><i id="barC" style="background:#3A9EB6"></i><i id="barO" style="background:#3A9EB680"></i></div>
     <div class="row sub muted"><span id="planP"></span><span id="planS"></span></div>
     <div class="row sub" style="margin-top:10px"><span>Закрыто <b id="closedSum">—</b></span><span>Открыто <b class="amber" id="openSum">—</b></span></div>
+    <div class="sub muted" id="split" style="margin-top:4px"></div>
   </div>
 
-  <div class="card"><div class="row"><div class="k">По часам, тыс ₽</div><div class="muted" style="font-size:10px"><span class="teal">■</span> сегодня &nbsp;<span style="color:#4a4a4a">■</span> неделю назад</div></div><div class="hrs" id="hrs"></div></div>
+  <div class="card"><div class="row"><div class="k">По часам, тыс ₽</div><div class="muted" style="font-size:10px"><span class="teal">■</span> эта смена &nbsp;<span style="color:#4a4a4a">■</span> неделю назад</div></div><div class="hrs" id="hrs"></div></div>
 
   <div class="tiles" style="grid-template-columns:1fr 1fr">
     <div class="tile"><div class="k">Безнал</div><b id="bank">—</b></div>
@@ -96,9 +102,7 @@ body.in #lock{display:none}body.in #app{display:block}
   </div>
   <div class="sub muted" id="disc" style="margin:-4px 4px 12px"></div>
 
-  <div class="card"><div class="row"><div class="k">Открытые столы</div><b class="amber" id="ocnt"></b></div><div id="open" style="margin-top:6px"></div></div>
-
-  <div class="card ppl"><div class="k">Кто сколько закрыл</div><div id="ppl"></div></div>
+  <div class="card" id="openCard"><div class="row"><div class="k">Открытые столы</div><b class="amber" id="ocnt"></b></div><div id="open" style="margin-top:6px"></div></div>
 
   <div class="card"><div class="k">Закрытые чеки</div><div id="checks" style="margin-top:6px"></div><button class="more" id="all"></button></div>
 
@@ -116,12 +120,12 @@ const f=x=>Math.round(x).toLocaleString("ru-RU").replace(/,/g," ");
 const rub=x=>f(x)+" ₽";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const demo=new URLSearchParams(location.search).has("demo");
-let pin=localStorage.getItem(KEY)||"", data=null, showAll=false, last=0, timer=null;
+let pin=localStorage.getItem(KEY)||"", data=null, showAll=false, last=0, timer=null, back=0;
 
 async function load(p){
   if(demo) return DEMO();
   if(!ENDPOINT) throw new Error("Скрипт ещё не подключён");
-  const r=await fetch(ENDPOINT,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:p})});
+  const r=await fetch(ENDPOINT,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:p,back})});
   return r.json();
 }
 async function enter(p){
@@ -143,48 +147,51 @@ async function refresh(){
   catch(e){showNote("Не удалось обновить: "+e.message)}
   finally{$("#refresh").classList.remove("spin")}
 }
-function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)refresh()},REFRESH_MS)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("in")&&Date.now()-last>20000)refresh()});
+function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!back)refresh()},REFRESH_MS)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!back&&document.body.classList.contains("in")&&Date.now()-last>20000)refresh()});
 function logout(){localStorage.removeItem(KEY);pin="";clearInterval(timer);document.body.classList.remove("in");$("#pin").value="";$("#pin").focus()}
 
 function render(d){
   data=d;last=Date.now();
-  const c=d.closed||{}, o=d.open||{list:[]}, tot=(c.sum||0)+(o.sum||0);
+  const c=d.closed||{}, o=d.open||{list:[]}, cr=(c.sum||0)+(c.bonus||0), tot=cr+(o.sum||0);
   const u=new Date(d.updated);
   $("#upd span:last-child").textContent="обновлено "+u.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   $("#upd .dot").className="dot"+((Date.now()-u)>5*60000?" old":"");
-  $("#shift").textContent=d.shift&&d.shift.no?`Смена №${d.shift.no} · с ${d.shift.opened}`:"Смена";
+  const sh=d.shift||{}, live=!sh.ended;
+  $("#shift").textContent=sh.no?`Смена №${sh.no}${sh.date?" · "+sh.date:""}`:"Смены не было";
+  $("#shiftT").textContent=!sh.no?"":live?`идёт с ${sh.opened}`:`${sh.opened}–${sh.closedAt} · закрыта`;
+  $("#openCard").style.display=back?"none":"block";
+  $("#openSum").parentNode.style.visibility=(back||(!live&&!(d.open&&d.open.sum)))?"hidden":"visible";
   $("#total").textContent=rub(tot);
-  $("#barC").style.width=Math.min(100,(c.sum||0)/PLAN*100)+"%";
-  $("#barO").style.width=Math.max(0,Math.min(100,tot/PLAN*100)-Math.min(100,(c.sum||0)/PLAN*100))+"%";
+  $("#barC").style.width=Math.min(100,cr/PLAN*100)+"%";
+  $("#barO").style.width=Math.max(0,Math.min(100,tot/PLAN*100)-Math.min(100,cr/PLAN*100))+"%";
   $("#planP").textContent=Math.round(tot/PLAN*100)+"% плана смены";
   $("#planS").textContent="план "+rub(PLAN);
-  $("#closedSum").textContent=rub(c.sum||0);$("#openSum").textContent=rub(o.sum||0);
-  $("#cnt").textContent=c.count||0;$("#avg").textContent=c.count?rub(c.sum/c.count):"—";$("#ocnt").textContent=(o.list||[]).length?(o.list.length+" на "+rub(o.sum)):"";
-  const pv=d.prev||{}; if(pv.sameTime){const p=Math.round((tot-pv.sameTime)/pv.sameTime*100);$("#cmpP").textContent=(p>=0?"+":"")+p+"%";$("#cmpP").className=p>=0?"teal":"amber";$("#cmpS").innerHTML=rub(pv.sameTime)+" к этому времени"+(pv.total?"<br>за всю смену "+rub(pv.total):"")}else{$("#cmpP").textContent="—";$("#cmpS").textContent=""}
+  $("#closedSum").textContent=rub(cr);$("#split").innerHTML=c.bonus?`касса ${rub(c.sum||0)} + бонусы ${rub(c.bonus)}`:"";$("#openSum").textContent=rub(o.sum||0);
+  $("#cnt").textContent=c.count||0;$("#avg").textContent=c.count?rub(cr/c.count):"—";$("#ocnt").textContent=(o.list||[]).length?(o.list.length+" на "+rub(o.sum)):"";
+  const pv=d.prev||{}; if(live?pv.sameTime:pv.total){const base=live?pv.sameTime:pv.total, p=Math.round((tot-base)/base*100);$("#cmpP").textContent=(p>=0?"+":"")+p+"%";$("#cmpP").className=p>=0?"teal":"amber";$("#cmpS").innerHTML=live?rub(pv.sameTime)+" к этому времени"+(pv.total?"<br>за всю смену "+rub(pv.total):""):"за всю смену "+rub(pv.total)}else{$("#cmpP").textContent="—";$("#cmpS").textContent=""}
   // open
   $("#open").innerHTML=(o.list||[]).length?o.list.slice().sort((a,b)=>a.opened<b.opened?-1:1).map(x=>`<div class="li op"><div class="row"><div><div class="t">${esc(x.table||"Без стола")}</div><div class="m">открыт ${esc(x.opened)}${x.waiter?" · "+esc(x.waiter):""}</div></div><div class="s amber">${rub(x.sum)}</div></div>
     <div class="its">${(x.items||[]).map(i=>`<div><span>${esc(i.n)}${i.q>1?" × "+i.q:""}</span><span class="muted">${f(i.p*i.q)}</span></div>`).join("")}</div></div>`).join(""):`<div class="empty">${o.err?"Открытые столы сейчас не загрузились":"Открытых столов нет"}</div>`;
   // pay
   const b=c.bank||0,cs=c.cash||0;$("#bank").textContent=rub(b);$("#cash").textContent=rub(cs);
-  $("#disc").textContent=c.discount?"Скидки и бонусы: "+rub(c.discount):"";
+  $("#disc").textContent=[c.bonus?"Бонусами оплатили "+rub(c.bonus)+" (в выручке)":"",c.psych?"скидка психологам "+rub(c.psych)+" (не в выручке)":"",c.otherDisc?"другие скидки "+rub(c.otherDisc):""].filter(Boolean).join(" · ");
   // hours
   const H=d.hours||{}, G=(d.prev&&d.prev.hours)||{};const hs=[...Object.keys(H),...Object.keys(G)].map(Number).map(h=>h<6?h+24:h);
   const nowH=new Date().getHours(), nh=nowH<6?nowH+24:nowH;
   const from=Math.min(14,...hs), to=Math.max(Math.min(nh,29),23,...hs);
   const mx=Math.max(1,...Object.values(H),...Object.values(G));let hh="";
-  for(let x=from;x<=to;x++){const h=x%24,v=H[h]||0,g=G[h]||0;hh+=`<div class="${h===nowH?"now":""}"><small>${v?(v/1000).toFixed(1):""}</small><span class="b" style="height:${Math.max(v,g)/mx*100}px"><i class="g" style="height:${g/mx*100}px"></i><i class="c" style="height:${v/mx*100}px"></i></span><em>${h}</em></div>`}
+  for(let x=from;x<=to;x++){const h=x%24,v=H[h]||0,g=G[h]||0;hh+=`<div class="${live&&!back&&h===nowH?"now":""}"><small>${v?(v/1000).toFixed(1):""}</small><span class="b" style="height:${Math.max(v,g)/mx*100}px"><i class="g" style="height:${g/mx*100}px"></i><i class="c" style="height:${v/mx*100}px"></i></span><em>${h}</em></div>`}
   $("#hrs").innerHTML=hh;
   // checks
-  const ch=(d.checks||[]).slice().reverse(), n=showAll?ch.length:6;
-  $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.waiter?esc(x.waiter)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span></div></div><div class="s">${rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
+  const ch=(d.checks||[]).concat((d.returns||[]).map(r=>Object.assign({ret:true},r))).sort((a,b)=>a.closed<b.closed?-1:1).reverse(), n=showAll?ch.length:6;
+  $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.waiter?esc(x.waiter)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span>${x.bonus?` · <span class="amber">бонусы ${f(x.bonus)}</span>`:""}${x.psych?" · психологи −"+f(x.psych):""}</div></div><div class="s">${x.ret?'<span style="color:#e06a5a">возврат '+rub(x.sum)+'</span>':rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
   $("#all").style.display=ch.length>6?"block":"none";$("#all").textContent=showAll?"Свернуть":`Все ${ch.length} чеков →`;
-  // people
-  const P=d.people||{};const pt=Object.values(P).reduce((a,b)=>a+b,0)||1;
-  $("#ppl").innerHTML=Object.entries(P).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><b>${rub(v)}</b></div><div class="ln"><i style="width:${v/pt*100}%"></i></div></div>`).join("")||'<div class="empty">—</div>';
 }
 $("#all").onclick=()=>{showAll=!showAll;render(data)};
 $("#refresh").onclick=refresh;
+function go(n){back=Math.max(0,Math.min(60,n));showAll=false;$("#nextS").disabled=!back;refresh()}
+$("#prevS").onclick=()=>go(back+1);$("#nextS").onclick=()=>go(back-1);$("#nextS").disabled=true;
 $("#logout").onclick=logout;
 $("#pin").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"");e.target.value=v;$("#err").textContent="";if(v.length===6)submit()});
 $("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
@@ -199,13 +206,13 @@ function DEMO(){
   const T=["Стол 1","Стол 2","Стол 3","Бар 5","Куб 1","Випка","Пуфики","забар"],W=["Миша","Даня"];
   let sum=0,bank=0,cash=0;
   for(let i=0;i<32;i++){const h=14+Math.floor(i/3.6),m=(i*17)%60,s=[1250,1478,1600,1800,2100,2350,2600,2750,3100][i%9];const pay=i%5===0?"cash":"bank";
-    checks.push({no:6180+i,closed:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`,table:T[i%T.length],waiter:W[i%2],sum:s,pay});
+    checks.push({bonus:i===7?470:0,psych:i===12?300:0,no:6180+i,closed:`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`,table:T[i%T.length],waiter:W[i%2],sum:s,pay});
     sum+=s;pay==="cash"?cash+=s:bank+=s;people[W[i%2]]=(people[W[i%2]]||0)+s;hours[h]=(hours[h]||0)+s}
   const open=[{table:"Бар 5",opened:"21:12",waiter:"Миша",sum:2310,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Bud 450 мл",q:2,p:355}]},
     {table:"Випка",opened:"22:45",waiter:"Даня",sum:2800,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Чай Да Хун Пао",q:1,p:1200}]},
     {table:"Куб 1",opened:"23:12",waiter:"Миша",sum:1750,items:[{n:"Кальян Классика",q:1,p:1600},{n:"Лимонад",q:1,p:150}]}];
-  return {ok:true,updated:iso,shift:{no:155,opened:"14:10"},closed:{sum,count:32,bank,cash,discount:2453},
-    open:{sum:open.reduce((a,b)=>a+b.sum,0),list:open},checks,hours,people,
+  return {ok:true,back,updated:iso,returns:back?[]:[{no:6199,closed:"20:15",sum:450,waiter:"Миша"}],shift:{no:155-back,opened:"14:10",date:"16.12",closedAt:"01:34",ended:back>0},closed:{sum,count:32,bank,cash,discount:3845,bonus:2945,psych:900,otherDisc:0},
+    open:back?{sum:0,list:[]}:{sum:open.reduce((a,b)=>a+b.sum,0),list:open},checks,hours,people,
     prev:{sameTime:58120,total:66310,hours:{14:1800,15:4200,16:6100,17:5200,18:7400,19:8800,20:9100,21:8300,22:5400,23:1820,0:4100,1:2900}}};
 }
 </script>
