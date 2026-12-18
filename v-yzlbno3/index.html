@@ -159,7 +159,7 @@ function render(d){
   $("#upd .dot").className="dot"+((Date.now()-u)>5*60000?" old":"");
   const sh=d.shift||{}, live=!sh.ended;
   $("#shift").textContent=sh.no?`Смена №${sh.no}${sh.date?" · "+sh.date:""}`:"Смены не было";
-  $("#shiftT").textContent=!sh.no?"":live?`идёт с ${sh.opened}`:`${sh.opened}–${sh.closedAt} · закрыта`;
+  $("#shiftT").textContent=!sh.no?"":live?(sh.opened?`идёт с ${sh.opened}`:"столов пока нет"):`${sh.opened}–${sh.closedAt} · закрыта`;
   $("#openCard").style.display=back?"none":"block";
   $("#openSum").parentNode.style.visibility=(back||(!live&&!(d.open&&d.open.sum)))?"hidden":"visible";
   $("#total").textContent=rub(tot);
