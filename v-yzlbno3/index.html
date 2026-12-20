@@ -183,8 +183,9 @@ function render(d){
   const mx=Math.max(1,...Object.values(H),...Object.values(G));let hh="";
   for(let x=from;x<=to;x++){const h=x%24,v=H[h]||0,g=G[h]||0;hh+=`<div class="${live&&!back&&h===nowH?"now":""}"><small>${v?(v/1000).toFixed(1):""}</small><span class="b" style="height:${Math.max(v,g)/mx*100}px"><i class="g" style="height:${g/mx*100}px"></i><i class="c" style="height:${v/mx*100}px"></i></span><em>${h}</em></div>`}
   $("#hrs").innerHTML=hh;
-  // checks
-  const ch=(d.checks||[]).concat((d.returns||[]).map(r=>Object.assign({ret:true},r))).sort((a,b)=>a.closed<b.closed?-1:1).reverse(), n=showAll?ch.length:6;
+  // checks: после полуночи (до 06:00) идут позже вечерних
+  const K=x=>(String(x.closed)<"06:00"?"1":"0")+x.closed;
+  const ch=(d.checks||[]).concat((d.returns||[]).map(r=>Object.assign({ret:true},r))).sort((a,b)=>K(a)<K(b)?-1:1).reverse(), n=showAll?ch.length:6;
   $("#checks").innerHTML=ch.length?ch.slice(0,n).map(x=>`<div class="li"><div class="row"><div><div class="t">${esc(x.closed)} · №${esc(x.no)}</div><div class="m">${x.table?esc(x.table)+" · ":""}${x.guest?esc(x.guest)+" · ":""}<span class="${x.pay==="cash"?"amber":"teal"}">${x.pay==="cash"?"нал":x.pay==="mix"?"нал+безнал":"безнал"}</span>${x.bonus?` · <span class="amber">бонусы ${f(x.bonus)}</span>`:""}${x.psych?" · психологи −"+f(x.psych):""}</div></div><div class="s">${x.ret?'<span style="color:#e06a5a">возврат '+rub(x.sum)+'</span>':rub(x.sum)}</div></div></div>`).join(""):'<div class="empty">Пока ни одного чека</div>';
   $("#all").style.display=ch.length>6?"block":"none";$("#all").textContent=showAll?"Свернуть":`Все ${ch.length} чеков →`;
 }
