@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Инвентаризация · Интроверт</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 15px/1.35 Montserrat,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid #3A9EB6;outline-offset:2px}
+.teal{color:#3A9EB6}.amber{color:#DEAA41}.muted{color:#9a978f}.red{color:#e87b6c}
+.k{color:#9a978f;font:700 11px Montserrat;letter-spacing:.12em;text-transform:uppercase}
+#lock{display:flex;flex-direction:column;justify-content:center;min-height:100vh;max-width:360px;margin:0 auto;padding:24px;text-align:center}
+#lock h1{font:600 34px/1.05 Oswald,sans-serif;text-transform:uppercase;margin:8px 0 22px}
+#pin{width:100%;font:600 32px Oswald,sans-serif;letter-spacing:.5em;text-align:center;background:#1B1B1B;border:2px solid #2b2b2b;border-radius:16px;padding:14px 0 14px .5em;outline:none}
+#pin:focus{border-color:#3A9EB6}
+#err{color:#e87b6c;min-height:20px;margin-top:12px;font-size:14px}
+.btn{display:block;width:100%;border-radius:14px;padding:15px;background:#3A9EB6;color:#0D0D0D;font-weight:800;text-align:center}
+.btn.sec{background:#262626;color:#F2EFE9}
+.btn+.btn{margin-top:10px}
+#who,#app{display:none}
+body.who #lock,body.in #lock{display:none}
+body.who #who{display:flex;flex-direction:column;justify-content:center;min-height:100vh;max-width:360px;margin:0 auto;padding:24px}
+#who h1{font:600 30px/1.1 Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:0 0 22px}
+body.in #app{display:block}
+header{position:sticky;top:0;z-index:5;background:#0D0D0D;border-bottom:1px solid #262626;padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.w{max-width:560px;margin:0 auto;padding:0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#title{font-weight:800}
+#sync{font-size:12px;color:#9a978f;display:flex;align-items:center;gap:6px;min-height:28px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3A9EB6}.dot.wait{background:#DEAA41}.dot.bad{background:#e06a5a}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1B1B1B;border-radius:12px;padding:4px}
+.seg button{padding:10px 0;border-radius:9px;font-weight:700;font-size:14px;color:#b9b5ac}
+.seg button.on{background:#3A9EB6;color:#0D0D0D}
+#q{width:100%;margin-top:8px;background:#1B1B1B;border:1px solid #2b2b2b;border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
+#q:focus{border-color:#3A9EB6}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 10px;margin:0 -14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 12px;border-radius:10px;background:#1B1B1B;font-weight:600;font-size:13px;color:#b9b5ac}
+.chips button.on{background:#F2EFE9;color:#0D0D0D}
+main{padding-top:12px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+h2{font-size:13px;font-weight:700;color:#9a978f;margin:18px 2px 8px}
+h2:first-child{margin-top:0}
+.it{background:#1B1B1B;border-radius:14px;padding:12px;margin-bottom:8px}
+.it.done .nm::before{content:"✓ ";color:#3A9EB6}
+.line{display:flex;align-items:flex-start;gap:10px}
+.nm{flex:1;min-width:0;font-weight:600;padding-top:9px;overflow-wrap:anywhere}
+.info{font-size:12px;color:#9a978f;margin-top:4px}
+.info:empty{display:none}
+.vals{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.v{display:flex;align-items:center;gap:6px}
+.v .u{width:22px;color:#9a978f;font-size:13px}
+input.num{color:#F2EFE9;width:86px;height:42px;text-align:center;background:#0D0D0D;border:1px solid #3a3a3a;border-radius:10px;font-size:18px;font-weight:700;outline:none}
+input.num:focus{border-color:#3A9EB6}
+input.num.bad{border-color:#e06a5a}
+input:disabled{opacity:.6}
+.add{width:42px;height:42px;border-radius:10px;background:#262626;font-size:20px;color:#3A9EB6;flex:none}
+.head{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:10px;min-height:42px}
+.head .nm{padding:0}
+.head .tot{font-weight:800;white-space:nowrap}
+.parts{display:none;margin-top:6px}
+.it.op .parts{display:block}
+.part{border-top:1px solid #2b2b2b;padding:10px 0}
+.part:last-child{padding-bottom:0}
+.pn{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px;margin-bottom:6px}
+.pn b{white-space:nowrap}
+.pair{display:flex;align-items:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pair label{font-size:11px;color:#9a978f}
+.pair label input{display:block;margin-top:3px;width:96px}
+.pair .eq{font-weight:700;padding-bottom:11px;font-size:14px}
+.more{color:#3A9EB6;font-weight:700;font-size:13px;padding:10px 0 4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#141414;border-top:1px solid #262626;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav .w{display:grid;grid-template-columns:1fr 1fr}
+nav button{padding:16px 0;font-weight:700;color:#9a978f}
+nav button.on{color:#F2EFE9;box-shadow:inset 0 2px #3A9EB6}
+.card{background:#1B1B1B;border-radius:16px;padding:16px;margin-bottom:12px}
+.pbar{height:8px;background:#262626;border-radius:4px;overflow:hidden;margin:10px 0 6px}.pbar i{display:block;height:100%;background:#3A9EB6}
+.r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #262626}
+.r:first-of-type{border-top:0}
+.r .n{flex:1;min-width:0;overflow-wrap:anywhere}.r .n small{display:block;color:#9a978f;font-size:12px}
+.r .s{font-weight:800;white-space:nowrap}
+.r input.num{width:84px}
+.empty{color:#9a978f;padding:20px 0;text-align:center}
+select{width:100%;background:#0D0D0D;border:1px solid #3a3a3a;border-radius:10px;padding:10px;font-size:16px;margin-top:8px}
+summary{font-weight:700;cursor:pointer}
+#ro{display:none;background:#3a2e14;color:#f0cf8a;padding:8px 14px;font-size:13px;text-align:center}
+body.ro #ro{display:block}
+body.sum .cnt{display:none}
+</style></head><body>
+<div id="lock">
+  <div class="k teal">Интроверт · только для своих</div>
+  <h1>Инвентаризация</h1>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="····" aria-label="PIN">
+  <button id="go" class="btn" style="margin-top:14px">Войти</button>
+  <div id="err" role="alert"></div>
+</div>
+<div id="who"><h1>Кто считает?</h1><div id="whoB"></div></div>
+<div id="app">
+  <header>
+    <div class="w">
+      <div class="top"><div id="title">Инвентаризация</div><button id="sync"><span class="dot"></span><span></span></button></div>
+      <div class="cnt">
+        <div class="seg" id="places"></div>
+        <input id="q" type="search" placeholder="Найти позицию" aria-label="Найти позицию" autocomplete="off">
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div id="ro">Это прошлая инвентаризация, цифры менять нельзя</div>
+  </header>
+  <main class="w" id="main"></main>
+  <nav><div class="w"><button id="tabC">Считаем</button><button id="tabS">Итог</button></div></nav>
+</div>
+<script src="data.js"></script>
+<script>
+// Адрес веб-приложения Google Apps Script (tools/inventarka-apps-script.gs). Пусто — пробный режим: цифры только на этом телефоне.
+const ENDPOINT="";
+const POLL_MS=20000;
+
+/* ---------- мелочи ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mem={};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}},del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}};
+const js=(k,d)=>{try{return JSON.parse(store.get(k))??d}catch(e){return d}};
+const round=x=>Math.round(x*1000)/1000;
+const fmt=x=>round(x).toLocaleString("ru-RU",{maximumFractionDigits:3});
+// «1,5» и «1.5» → 1.5; пусто → null; мусор → NaN
+const num=s=>{s=String(s).replace(/\s/g,"").replace(",",".");return s===""?null:/^\d*\.?\d*$/.test(s)&&s!=="."?+s:NaN};
+
+/* ---------- состояние ---------- */
+// rows: ключ «позиция|место|поле|кто» → {v:[[число,число?],…], t:время}. Каждый пишет только в свои ключи, поэтому двое не затирают друг друга.
+const LOCAL=!ENDPOINT;
+let pin=store.get("intro_inv_pin")||"", me=store.get("intro_inv_me")||"";
+let place=store.get("intro_inv_place")||"bar", sec="", query="", tab="count", open={};
+let S=js("intro_inv_state",null)||{inv:"local",rows:{},list:[]}, pending=js("intro_inv_pending",{}), view=null, V=null;
+const save=()=>{store.set("intro_inv_state",JSON.stringify(S));store.set("intro_inv_pending",JSON.stringify(pending))};
+const rows=()=>view?V:S.rows;
+const partsOf=it=>it.parts||[{k:"main",n:"",t:"n"}];
+const placeName=p=>(PLACES.find(x=>x[0]===p)||[0,p])[1];
+const whoName=p=>(PEOPLE.find(x=>x[0]===p)||[0,p])[1];
+const key=(id,pl,part,who)=>[id,pl,part,who].join("|");
+function tare(k){const r=rows()["_tare|"+k];const x=r&&r.v[0]?r.v[0][0]:undefined;if(x!==undefined&&x!==null)return x;return (TARES.find(t=>t[0]===k)||[])[2]??null}
+
+/* ---------- расчёт ---------- */
+// одна строка поля → {x: число | null (пусто), w: почему нельзя посчитать}
+function calc(p,a){
+  const [n,g]=[a[0]??null,a[1]??null];
+  if(p.t==="n")return {x:n};
+  if(p.t==="mul")return {x:n===null?null:n*p.m};
+  if(p.t==="net"){if(n===null&&g===null)return {x:null};if(n===null||g===null)return {x:null,w:n===null?"впишите, сколько банок":"впишите граммы на банке"};return {x:n*g}}
+  const T=tare(p.tare);
+  if(p.t==="jar1"){if(n===null)return {x:null};if(n===0)return {x:0};if(T===null)return {x:null,w:"не указан вес пустой тары"};return n<T?{x:null,w:"вес меньше пустой тары"}:{x:n-T}}
+  if(n===null&&g===null)return {x:null};
+  if(n===0&&!g)return {x:0};
+  if(n===null||g===null)return {x:null,w:n===null?"впишите, сколько банок":"впишите общий вес"};
+  if(T===null)return {x:null,w:"не указан вес пустой банки"};
+  return g<n*T?{x:null,w:"вес меньше, чем у пустых банок"}:{x:g-n*T};
+}
+// сумма: filter {pl, part, who}
+function total(it,fl={}){
+  let sum=0,any=false;const w=new Set();
+  for(const p of partsOf(it)){ if(fl.part&&fl.part!==p.k)continue;
+    for(const [pl] of PLACES){ if(fl.pl&&fl.pl!==pl)continue;
+      for(const [who] of PEOPLE){ if(fl.who&&fl.who!==who)continue;
+        const r=rows()[key(it.id,pl,p.k,who)]; if(!r)continue;
+        for(const a of r.v){const c=calc(p,a);if(c.x!==null){sum+=c.x;any=true}if(c.w)w.add((p.n?p.n+": ":"")+c.w)}
+      }}}
+  return {sum:round(sum),any,w:[...w]};
+}
+
+/* ---------- запись ---------- */
+let pushT=null;
+function put(k,v){
+  while(v.length&&v[v.length-1].every(x=>x===null||x===undefined))v.pop();
+  const t=Math.max(Date.now(),((S.rows[k]||{}).t||0)+1), r={v:JSON.parse(JSON.stringify(v)),t};
+  S.rows[k]=r;if(!LOCAL)pending[k]=r;save();status();
+  clearTimeout(pushT);pushT=setTimeout(sync,1200);
+}
+
+/* ---------- обмен ---------- */
+let busy=false,again=false,bad="",lastOk=0;
+async function api(o){
+  const r=await fetch(ENDPOINT,{method:"POST",cache:"no-store",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({pin},o))});
+  return r.json();
+}
+async function sync(){
+  if(LOCAL){status();return true}
+  if(busy){again=true;return false}
+  busy=true;const sent=Object.assign({},pending);
+  try{
+    const d=await api({act:"sync",inv:S.inv==="local"?"":S.inv,changes:Object.entries(sent).map(([k,r])=>({k,v:r.v,t:r.t}))});
+    if(!d.ok){if(d.err==="pin"){logout();return false}throw new Error(d.err==="locked"?"слишком много попыток, подождите 10 минут":d.msg||d.err)}
+    accept(d,sent);bad="";lastOk=Date.now();return true;
+  }catch(e){bad=e.message||"нет связи";return false}
+  finally{busy=false;status();if(again){again=false;setTimeout(sync,50)}}
+}
+function accept(d,sent){
+  for(const k in sent)if(pending[k]&&pending[k].t===sent[k].t)delete pending[k];
+  const moved=S.inv!==d.inv&&S.inv!=="local";
+  if(moved)pending={};
+  const before=JSON.stringify(mine(S.rows));
+  S={inv:d.inv,list:d.list||[],rows:Object.assign({},d.rows,pending)};save();
+  if(!view){ if(moved||before!==JSON.stringify(mine(S.rows))){ if(!document.activeElement||!document.activeElement.matches("#main input"))render() } else refreshText() }
+}
+const mine=r=>Object.fromEntries(Object.entries(r).filter(([k])=>k.endsWith("|"+me)||k[0]==="_").sort((a,b)=>a[0]<b[0]?-1:1).map(([k,x])=>[k,x.v]));
+function status(){
+  const n=Object.keys(pending).length,d=$("#sync .dot"),s=$("#sync span:last-child");
+  if(LOCAL){d.className="dot wait";s.textContent="пробная версия";return}
+  d.className="dot"+(bad?" bad":n?" wait":"");
+  s.textContent=bad?(n?"нет связи, цифры на телефоне":"нет связи"):n?"сохраняю…":"сохранено";
+}
+setInterval(()=>{if(document.body.classList.contains("in")&&!document.hidden)sync()},POLL_MS);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("in"))sync()});
+window.addEventListener("online",()=>sync());
+
+/* ---------- экран «Считаем» ---------- */
+const SECS=[...new Set(ITEMS.map(i=>i.s))];
+if(!SECS.includes(sec))sec=SECS[0];
+function render(){
+  document.body.classList.toggle("sum",tab==="sum");document.body.classList.toggle("ro",!!view);
+  $("#tabC").classList.toggle("on",tab==="count");$("#tabS").classList.toggle("on",tab==="sum");
+  if(tab==="sum"){renderSum();return}
+  $("#places").innerHTML=PLACES.map(([k,n])=>`<button data-pl="${k}" class="${k===place?"on":""}" aria-pressed="${k===place}">${n}</button>`).join("");
+  $("#chips").innerHTML=SECS.map(s=>{const a=ITEMS.filter(i=>i.s===s),c=a.filter(i=>total(i).any).length;return `<button data-sec="${esc(s)}" class="${s===sec&&!query?"on":""}">${esc(s)} ${c}/${a.length}</button>`}).join("");
+  const q=query.trim().toLowerCase().replace(/ё/g,"е");
+  const list=ITEMS.filter(i=>q?i.n.toLowerCase().replace(/ё/g,"е").includes(q):i.s===sec);
+  $("#main").innerHTML=list.length?list.map(card).join(""):`<div class="empty">Ничего не нашлось</div>`;
+  refreshText();
+}
+const ownRow=(it,p)=>{const r=rows()[key(it.id,p.place||place,p.k,me)];return r&&r.v.length?r.v:[[]]};
+const inp=(it,p,i,j,val,label)=>`<input class="num" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-id="${it.id}" data-p="${p.k}" data-i="${i}" data-j="${j}" value="${val===null||val===undefined?"":esc(String(val).replace(".",","))}" aria-label="${esc(label)}"${view?" disabled":""}>`;
+function card(it){
+  if(!it.parts){const p=partsOf(it)[0],vs=ownRow(it,p);
+    return `<div class="it" data-it="${it.id}"><div class="line"><div class="nm">${esc(it.n)}</div>${plain(it,p,vs,it.n)}</div><div class="info"></div></div>`}
+  return `<div class="it ${open[it.id]?"op":""}" data-it="${it.id}"><button class="head" data-open="${it.id}" aria-expanded="${!!open[it.id]}"><span class="nm">${esc(it.n)}</span><span class="tot"></span></button><div class="info"></div>
+    <div class="parts">${it.parts.map(p=>part(it,p)).join("")}</div></div>`;
+}
+function plain(it,p,vs,label){return `<div class="vals">${vs.map((a,i)=>`<div class="v">${inp(it,p,i,0,a[0],label)}<span class="u">${p.t==="mul"?"пач":esc(it.u)}</span>${i===vs.length-1&&!view?`<button class="add" data-add="${it.id}" data-p="${p.k}" aria-label="Добавить ещё число: ${esc(label)}">+</button>`:'<span style="width:42px"></span>'}</div>`).join("")}</div>`}
+function part(it,p){
+  const vs=ownRow(it,p);let b;
+  if(p.t==="jar"||p.t==="net"){
+    b=vs.map((a,i)=>`<div class="pair"><label>банок, шт${inp(it,p,i,0,a[0],p.n+": банок")}</label><label>${p.t==="jar"?"общий вес, г":"на банке, г"}${inp(it,p,i,1,a[1],p.n+": граммы")}</label><span class="eq" data-eq="${i}"></span></div>`).join("")+(view?"":`<button class="more" data-add="${it.id}" data-p="${p.k}">${p.t==="jar"?"+ ещё взвешивание":"+ ещё банки"}</button>`);
+  }else b=plain(it,p,vs,p.n);
+  return `<div class="part" data-part="${p.k}"><div class="pn"><span>${esc(p.n)}</span><b></b></div>${b}<div class="info"></div></div>`;
+}
+// обновляет подписи и суммы, не трогая поля ввода
+function refreshText(){
+  if(tab!=="count")return;
+  document.querySelectorAll(".it").forEach(el=>{
+    const it=ITEMS.find(x=>x.id===el.dataset.it),T=total(it);
+    el.classList.toggle("done",T.any&&!T.w.length);
+    const bits=PLACES.map(([k,n])=>{const x=total(it,{pl:k});return x.any?`${n} ${fmt(x.sum)}`:""}).filter(Boolean);
+    const other=PEOPLE.filter(([k])=>k!==me).map(([k,n])=>{const x=total(it,{who:k});return x.any?`${n}: ${fmt(x.sum)}`:""}).filter(Boolean);
+    const several=bits.length>1||other.length;
+    el.querySelector(":scope>.info").innerHTML=[T.any&&(several)?`${bits.join(" · ")} · <b>всего ${fmt(T.sum)} ${esc(it.u)}</b>`:"",other.length?esc(other.join(", "))+" (уже в сумме)":""].filter(Boolean).join("<br>")+(it.parts&&T.w.length&&!open[it.id]?`<div class="amber">${esc(T.w[0])}</div>`:"");
+    if(!it.parts)return;
+    el.querySelector(".tot").innerHTML=T.any?`${fmt(T.sum)} ${esc(it.u)}`:`<span class="muted">${open[it.id]?"":"открыть"}</span>`;
+    it.parts.forEach(p=>{const pe=el.querySelector(`[data-part="${p.k}"]`),pl=p.place||place,x=total(it,{part:p.k,pl});
+      pe.querySelector(".pn b").textContent=x.any?`${fmt(x.sum)} ${it.u}`:"";
+      const vs=ownRow(it,p);pe.querySelectorAll("[data-eq]").forEach(e=>{const c=calc(p,vs[+e.dataset.eq]||[]);e.textContent=c.x!==null?`= ${fmt(c.x)} г`:""});
+      const tr=p.tare?tare(p.tare):null;
+      const note=[p.tare?(tr===null?"вес пустой тары не указан, впишите в «Итог → Вес тары»":`пустая тара ${fmt(tr)} г`):"",x.w.filter(m=>!/не указан/.test(m)).map(m=>m.replace(p.n+": ","")).join(", ")].filter(Boolean);
+      pe.querySelector(".info").innerHTML=note.map((m,i)=>`<span class="${(i||tr===null)?"amber":""}">${esc(m)}</span>`).join(" · ");
+    });
+  });
+}
+$("#places").onclick=e=>{const b=e.target.closest("[data-pl]");if(b){place=b.dataset.pl;store.set("intro_inv_place",place);render()}};
+$("#chips").onclick=e=>{const b=e.target.closest("[data-sec]");if(b){sec=b.dataset.sec;query="";$("#q").value="";const x=$("#chips").scrollLeft;render();$("#chips").scrollLeft=x;scrollTo(0,0)}};
+$("#q").oninput=e=>{query=e.target.value;render()};
+function readField(el){const box=el.closest(".part")||el.closest(".it"),v=[];
+  box.querySelectorAll("input.num").forEach(x=>{const n=num(x.value),i=+x.dataset.i;x.classList.toggle("bad",Number.isNaN(n));(v[i]=v[i]||[])[+x.dataset.j]=Number.isNaN(n)?null:n});return v}
+$("#main").addEventListener("input",e=>{
+  const x=e.target;if(!x.matches("input.num")||view)return;
+  if(x.dataset.tare){const n=num(x.value);x.classList.toggle("bad",Number.isNaN(n));if(!Number.isNaN(n))put("_tare|"+x.dataset.tare,n===null?[]:[[n]]);return}
+  const it=ITEMS.find(i=>i.id===x.dataset.id),p=partsOf(it).find(p=>p.k===x.dataset.p);
+  put(key(it.id,p.place||place,p.k,me),readField(x));refreshText();chipsCount();
+});
+$("#main").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.num")){const a=[...document.querySelectorAll("#main input.num")].filter(x=>x.offsetParent),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
+function chipsCount(){document.querySelectorAll("#chips [data-sec]").forEach(b=>{const a=ITEMS.filter(i=>i.s===b.dataset.sec);b.textContent=`${b.dataset.sec} ${a.filter(i=>total(i).any).length}/${a.length}`})}
+$("#main").addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"),a=e.target.closest("[data-add]");
+  if(o){const id=o.dataset.open;open[id]=!open[id];const el=o.closest(".it");el.classList.toggle("op",open[id]);o.setAttribute("aria-expanded",open[id]);refreshText();return}
+  if(a){const it=ITEMS.find(i=>i.id===a.dataset.add),p=partsOf(it).find(p=>p.k===a.dataset.p),box=a.closest(".part")||a.closest(".it");
+    const vs=readField(box.querySelector("input.num"));vs.push([]);
+    const el=a.closest(".it"),d=document.createElement("div");
+    const k=key(it.id,p.place||place,p.k,me),keep=S.rows[k];S.rows[k]={v:vs,t:(keep||{}).t||0};d.innerHTML=card(it);
+    if(keep)S.rows[k]=keep;else delete S.rows[k];
+    el.replaceWith(d.firstElementChild);refreshText();
+    const all=document.querySelectorAll(`[data-it="${it.id}"] input[data-p="${p.k}"][data-i="${vs.length-1}"]`);if(all[0])all[0].focus();return}
+  if(e.target.id==="dl")download();
+  if(e.target.id==="newInv")startNew();
+  if(e.target.id==="chWho"){document.body.className="who"}
+  if(e.target.id==="exit")logout();
+});
+
+/* ---------- экран «Итог» ---------- */
+function renderSum(){
+  const T=ITEMS.map(i=>[i,total(i)]),done=T.filter(x=>x[1].any).length,warn=T.filter(x=>x[1].w.length),left=T.filter(x=>!x[1].any&&!x[1].w.length);
+  const row=([i,t])=>`<div class="r"><div class="n">${esc(i.n)}<small>${PLACES.map(([k,n])=>{const x=total(i,{pl:k});return x.any?`${n} ${fmt(x.sum)}`:""}).filter(Boolean).join(" · ")}</small>${t.w.map(m=>`<small class="amber">${esc(m)}</small>`).join("")}</div><div class="s">${t.any?fmt(t.sum)+" "+esc(i.u):"—"}</div></div>`;
+  $("#main").innerHTML=`
+  <div class="card"><b>Посчитано ${done} из ${ITEMS.length}</b><div class="pbar"><i style="width:${done/ITEMS.length*100}%"></i></div>
+    ${warn.length?`<div class="amber" style="margin:8px 0">Не хватает данных: ${warn.length}. Эти позиции отмечены ниже и в файле.</div>`:""}
+    <button class="btn" id="dl" style="margin-top:12px">Скачать Excel</button></div>
+  ${left.length?`<details class="card"><summary>Ещё не посчитано: ${left.length}</summary>${SECS.map(s=>{const a=left.filter(x=>x[0].s===s);return a.length?`<h2>${esc(s)}</h2><div>${a.map(x=>esc(x[0].n)).join(", ")}</div>`:""}).join("")}</details>`:""}
+  ${SECS.map(s=>{const a=T.filter(x=>x[0].s===s&&(x[1].any||x[1].w.length));return a.length?`<h2>${esc(s)}</h2><div class="card">${a.map(row).join("")}</div>`:""}).join("")}
+  <details class="card"><summary>Вес тары</summary><div class="info" style="margin:8px 0">Пустая банка с крышкой, в граммах. Меняется сразу во всех расчётах.</div>
+    ${TARES.map(([k,n])=>`<div class="r"><div class="n" style="padding-top:9px">${esc(n)}</div><input class="num" inputmode="decimal" data-tare="${k}" aria-label="${esc(n)}" value="${tare(k)===null?"":String(tare(k)).replace(".",",")}"${view?" disabled":""}></div>`).join("")}</details>
+  <details class="card"><summary>Другие инвентаризации</summary>
+    ${(S.list||[]).length>1?`<select id="hist" aria-label="Какую инвентаризацию показать">${S.list.map(x=>`<option value="${esc(x)}"${x===(view||S.inv)?" selected":""}>${esc(x)}${x===S.inv?" (сейчас)":""}</option>`).join("")}</select>`:`<div class="info" style="margin:8px 0">Прошлых пока нет.</div>`}
+    ${view?"":`<button class="btn sec" id="newInv" style="margin-top:12px">Начать новую</button>`}</details>
+  <button class="btn sec" id="chWho">Считает ${esc(whoName(me))}, сменить</button>
+  ${LOCAL?"":`<button class="btn sec" id="exit">Выйти</button>`}`;
+}
+$("#main").addEventListener("change",async e=>{
+  if(e.target.dataset.tare){const op=[...document.querySelectorAll("#main details")].map(d=>d.open);const y=scrollY;setTimeout(()=>{if(document.activeElement&&document.activeElement.matches("[data-tare]"))return;renderSum();document.querySelectorAll("#main details").forEach((d,i)=>d.open=!!op[i]);scrollTo(0,y)},0);return}
+  if(e.target.id!=="hist")return;
+  const id=e.target.value;if(id===S.inv){view=null;V=null;render();return}
+  try{const d=await api({act:"get",inv:id});if(!d.ok)throw 0;view=id;V=d.rows;render()}catch(x){alert("Не удалось открыть: нет связи");render()}
+});
+async function startNew(){
+  if(!confirm(LOCAL?"Стереть цифры и начать заново?":"Начать новую инвентаризацию? Текущая сохранится в списке прошлых."))return;
+  const keepT=Object.fromEntries(Object.entries(S.rows).filter(([k])=>k[0]==="_"));
+  if(LOCAL){S={inv:"local",rows:keepT,list:[]};save();tab="count";render();return}
+  if(Object.keys(pending).length&&!(await sync())){alert("Сначала нужно сохранить цифры: нет связи");return}
+  try{const d=await api({act:"new",from:S.inv});if(!d.ok)throw 0;S={inv:d.inv,list:d.list,rows:d.rows};pending={};save();tab="count";render()}catch(x){alert("Не получилось: нет связи")}
+}
+
+/* ---------- Excel ---------- */
+function table(){
+  const h=["Раздел","Позиция","Ед.","Итого",...PLACES.map(p=>p[1]),"Примечание"];
+  return [h,...ITEMS.map(i=>{const t=total(i);return [i.s,i.n,i.u,t.any?t.sum:null,...PLACES.map(([k])=>{const x=total(i,{pl:k});return x.any?x.sum:null}),t.w.length?"НЕ ХВАТАЕТ ДАННЫХ. "+t.w.join("; "):t.any?"":"не посчитано"]})];
+}
+function xlsx(rowsA){
+  const X=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,""),L=i=>String.fromCharCode(65+i),last=L(rowsA[0].length-1)+rowsA.length;
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="46" customWidth="1"/><col min="3" max="3" width="6" customWidth="1"/><col min="4" max="8" width="11" customWidth="1"/><col min="9" max="9" width="48" customWidth="1"/></cols><sheetData>${rowsA.map((r,y)=>`<row r="${y+1}">${r.map((v,x)=>{if(v===null||v==="")return"";const ref=L(x)+(y+1),st=y===0?1:x===3?2:0;return typeof v==="number"?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+  const F={"[Content_Types].xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+  "_rels/.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+  "xl/workbook.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Инвентаризация" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+  "xl/_rels/workbook.xml.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+  "xl/styles.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD8ECF1"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+  "xl/worksheets/sheet1.xml":sheet};
+  // zip без сжатия
+  const crcT=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return ~c>>>0};
+  const enc=new TextEncoder(),out=[],cd=[];let off=0;
+  const le=(...a)=>new Uint8Array(a.flatMap(([v,n])=>[...Array(n)].map((_,i)=>(v>>>(8*i))&255)));
+  for(const n in F){const nb=enc.encode(n),b=enc.encode(F[n]),c=crc(b),m=[[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[c,4],[b.length,4],[b.length,4],[nb.length,2],[0,2]];
+    const h=le([0x04034b50,4],...m);out.push(h,nb,b);cd.push(le([0x02014b50,4],[20,2],...m,[0,2],[0,2],[0,2],[0,4],[off,4]),nb);off+=h.length+nb.length+b.length}
+  const cl=cd.reduce((a,b)=>a+b.length,0),cnt=cd.length/2;
+  return new Blob([...out,...cd,le([0x06054b50,4],[0,2],[0,2],[cnt,2],[cnt,2],[cl,4],[off,4],[0,2])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+async function download(){
+  if(!view&&!LOCAL){await sync();if(bad&&!confirm("Нет связи: в файл может не попасть то, что посчитали на другом телефоне. Всё равно скачать?"))return}
+  const d=new Date(),day=view||S.inv!=="local"?(view||S.inv):`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const name=`Инвентаризация ${day}.xlsx`,b=xlsx(table()),file=new File([b],name,{type:b.type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ---------- вход ---------- */
+$("#tabC").onclick=()=>{tab="count";render();scrollTo(0,0)};
+$("#tabS").onclick=()=>{tab="sum";render();scrollTo(0,0);sync().then(()=>{if(tab==="sum"&&!document.querySelector("#main details[open]"))renderSum()})};
+$("#sync").onclick=()=>sync();
+$("#whoB").innerHTML=PEOPLE.map(([k,n])=>`<button class="btn${k==="v"?"":" sec"}" data-who="${k}">${n}</button>`).join("");
+$("#whoB").onclick=e=>{const b=e.target.closest("[data-who]");if(b){me=b.dataset.who;store.set("intro_inv_me",me);enter()}};
+function enter(){document.body.className=me?"in":"who";if(me){render();status();sync()}}
+function logout(){store.del("intro_inv_pin");pin="";document.body.className="";$("#pin").value=""}
+async function submit(){
+  const v=$("#pin").value;if(v.length<4||$("#go").disabled)return;
+  $("#go").disabled=true;$("#go").textContent="Проверяю…";$("#err").textContent="";pin=v;
+  try{const d=await api({act:"sync",inv:"",changes:[]});
+    if(!d.ok)throw new Error(d.err==="pin"?"Неверный PIN":d.err==="locked"?"Слишком много попыток, подождите 10 минут":d.msg||d.err);
+    store.set("intro_inv_pin",v);enter()}
+  catch(e){pin="";$("#err").textContent=e instanceof TypeError?"Нет связи, попробуйте ещё раз":e.message;$("#pin").value=""}
+  $("#go").disabled=false;$("#go").textContent="Войти";
+}
+$("#go").onclick=submit;
+$("#pin").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"");$("#err").textContent="";if(e.target.value.length===6)submit()};
+$("#pin").onkeydown=e=>{if(e.key==="Enter")submit()};
+if(LOCAL||pin)enter();
+</script>
+</body></html>
