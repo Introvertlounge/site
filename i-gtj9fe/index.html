@@ -37,11 +37,10 @@ header{position:sticky;top:0;z-index:5;background:#0D0D0D;border-bottom:1px soli
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#1B1B1B;border-radius:12px;padding:4px}
 .seg button{padding:10px 0;border-radius:9px;font-weight:700;font-size:14px;color:#b9b5ac}
 .seg button.on{background:#3A9EB6;color:#0D0D0D}
-#q{width:100%;margin-top:8px;background:#1B1B1B;border:1px solid #2b2b2b;border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
+#q{width:100%;margin:8px 0 10px;background:#1B1B1B;border:1px solid #2b2b2b;border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
 #q:focus{border-color:#3A9EB6}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 10px;margin:0 -14px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;padding:8px 12px;border-radius:10px;background:#1B1B1B;font-weight:600;font-size:13px;color:#b9b5ac}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:12px}
+.chips button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;min-height:42px;padding:8px 12px;border-radius:10px;background:#1B1B1B;font-weight:600;font-size:13px;color:#b9b5ac}
 .chips button.on{background:#F2EFE9;color:#0D0D0D}
 main{padding-top:12px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 h2{font-size:13px;font-weight:700;color:#9a978f;margin:18px 2px 8px}
@@ -107,11 +106,11 @@ body.sum .cnt{display:none}
       <div class="cnt">
         <div class="seg" id="places"></div>
         <input id="q" type="search" placeholder="Найти позицию" aria-label="Найти позицию" autocomplete="off">
-        <div class="chips" id="chips"></div>
       </div>
     </div>
     <div id="ro">Это прошлая инвентаризация, цифры менять нельзя</div>
   </header>
+  <div class="w cnt"><div class="chips" id="chips"></div></div>
   <main class="w" id="main"></main>
   <nav><div class="w"><button id="tabC">Считаем</button><button id="tabS">Итог</button></div></nav>
 </div>
@@ -226,10 +225,10 @@ function render(){
   $("#tabC").classList.toggle("on",tab==="count");$("#tabS").classList.toggle("on",tab==="sum");
   if(tab==="sum"){renderSum();return}
   $("#places").innerHTML=PLACES.map(([k,n])=>`<button data-pl="${k}" class="${k===place?"on":""}" aria-pressed="${k===place}">${n}</button>`).join("");
-  $("#chips").innerHTML=SECS.map(s=>{const a=ITEMS.filter(i=>i.s===s),c=a.filter(i=>total(i).any).length;return `<button data-sec="${esc(s)}" class="${s===sec&&!query?"on":""}">${esc(s)} ${c}/${a.length}</button>`}).join("");
+  $("#chips").innerHTML=SECS.map(s=>{const a=ITEMS.filter(i=>i.s===s),c=a.filter(i=>total(i).any).length;return `<button data-sec="${esc(s)}" class="${s===sec&&!query?"on":""}"><span>${esc(s)}</span><span>${c}/${a.length}</span></button>`}).join("");
   const q=query.trim().toLowerCase().replace(/ё/g,"е");
   const list=ITEMS.filter(i=>q?i.n.toLowerCase().replace(/ё/g,"е").includes(q):i.s===sec);
-  $("#main").innerHTML=list.length?list.map(card).join(""):`<div class="empty">Ничего не нашлось</div>`;
+  $("#main").innerHTML=list.length?list.map(card).join("")+(q||sec===SECS[SECS.length-1]?"":`<button class="btn sec" id="nextSec">Дальше: ${esc(SECS[SECS.indexOf(sec)+1])}</button>`):`<div class="empty">Ничего не нашлось</div>`;
   refreshText();
 }
 const ownRow=(it,p)=>{const r=rows()[key(it.id,p.place||place,p.k,me)];return r&&r.v.length?r.v:[[]]};
@@ -270,7 +269,7 @@ function refreshText(){
   });
 }
 $("#places").onclick=e=>{const b=e.target.closest("[data-pl]");if(b){place=b.dataset.pl;store.set("intro_inv_place",place);render()}};
-$("#chips").onclick=e=>{const b=e.target.closest("[data-sec]");if(b){sec=b.dataset.sec;query="";$("#q").value="";const x=$("#chips").scrollLeft;render();$("#chips").scrollLeft=x;scrollTo(0,0)}};
+$("#chips").onclick=e=>{const b=e.target.closest("[data-sec]");if(b){sec=b.dataset.sec;query="";$("#q").value="";render()}};
 $("#q").oninput=e=>{query=e.target.value;render()};
 function readField(el){const box=el.closest(".part")||el.closest(".it"),v=[];
   box.querySelectorAll("input.num").forEach(x=>{const n=num(x.value),i=+x.dataset.i;x.classList.toggle("bad",Number.isNaN(n));(v[i]=v[i]||[])[+x.dataset.j]=Number.isNaN(n)?null:n});return v}
@@ -281,7 +280,7 @@ $("#main").addEventListener("input",e=>{
   put(key(it.id,p.place||place,p.k,me),readField(x));refreshText();chipsCount();
 });
 $("#main").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input.num")){const a=[...document.querySelectorAll("#main input.num")].filter(x=>x.offsetParent),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
-function chipsCount(){document.querySelectorAll("#chips [data-sec]").forEach(b=>{const a=ITEMS.filter(i=>i.s===b.dataset.sec);b.textContent=`${b.dataset.sec} ${a.filter(i=>total(i).any).length}/${a.length}`})}
+function chipsCount(){document.querySelectorAll("#chips [data-sec]").forEach(b=>{const a=ITEMS.filter(i=>i.s===b.dataset.sec);b.lastElementChild.textContent=`${a.filter(i=>total(i).any).length}/${a.length}`})}
 $("#main").addEventListener("click",e=>{
   const o=e.target.closest("[data-open]"),a=e.target.closest("[data-add]");
   if(o){const id=o.dataset.open;open[id]=!open[id];const el=o.closest(".it");el.classList.toggle("op",open[id]);o.setAttribute("aria-expanded",open[id]);refreshText();return}
@@ -292,6 +291,7 @@ $("#main").addEventListener("click",e=>{
     if(keep)S.rows[k]=keep;else delete S.rows[k];
     el.replaceWith(d.firstElementChild);refreshText();
     const all=document.querySelectorAll(`[data-it="${it.id}"] input[data-p="${p.k}"][data-i="${vs.length-1}"]`);if(all[0])all[0].focus();return}
+  if(e.target.id==="nextSec"){sec=SECS[SECS.indexOf(sec)+1];render();scrollTo(0,0);return}
   if(e.target.id==="dl")download();
   if(e.target.id==="newInv")startNew();
   if(e.target.id==="chWho"){document.body.className="who"}
