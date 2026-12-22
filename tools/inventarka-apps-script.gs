@@ -6,7 +6,7 @@
  */
 const TZ = 'Asia/Yekaterinburg';
 const MAX_FAILS = 30;   // неверных PIN за 10 минут → временный блок
-const KEY_RE = /^(_tare\|[a-z0-9_]{1,30}|p\d{3}\|(bar|sklad|doma|sedova)\|[a-z0-9_]{1,30}\|[a-z]{1,10})$/;
+const KEY_RE = /^(_tare\|[a-z0-9_]{1,30}|p\d{3,5}\|[a-z0-9_]{1,30}\|[a-z0-9_]{1,30}\|[a-z]{1,10})$/;
 
 function setup() {
   const P = PropertiesService.getScriptProperties();
