@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Заказ табака · Интроверт</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0D0D0D">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0D0D0D;color:#F2EFE9;font:500 15px/1.4 Montserrat,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 14px 120px}
+.k{color:#3A9EB6;font:800 11px Montserrat;letter-spacing:.18em;text-transform:uppercase}
+h1{font:700 32px/1 Oswald;text-transform:uppercase;margin:6px 0 14px}
+h1 span{color:#DEAA41}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+/* PIN */
+#lock{max-width:340px;margin:0 auto;padding:22vh 20px 0;text-align:center}
+#lock h1{font-size:38px}
+#pin{width:100%;font:700 32px Oswald;letter-spacing:.5em;text-align:center;background:#1B1B1B;color:#F2EFE9;border:2px solid #2b2b2b;border-radius:16px;padding:14px 0 14px .5em;outline:none}
+#pin:focus{border-color:#3A9EB6}
+#lock .err{color:#e06a5a;min-height:20px;margin-top:10px;font-size:13px}
+#app{display:none}body.in #lock{display:none}body.in #app{display:block}
+/* tabs */
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:#0D0D0D;padding:8px 0 10px}
+.tab{flex:1;background:#1B1B1B;border-radius:12px;padding:11px 4px;font:800 12px Montserrat;text-transform:uppercase;letter-spacing:.04em;position:relative}
+.tab.on{background:#3A9EB6;color:#0D0D0D}
+.tab i{position:absolute;top:-6px;right:-4px;background:#DEAA41;color:#0D0D0D;font:800 11px Montserrat;font-style:normal;border-radius:99px;min-width:20px;height:20px;line-height:20px;padding:0 5px;display:none}
+.tab i.v{display:block}
+#q{width:100%;background:#1B1B1B;border:1.5px solid #2b2b2b;border-radius:12px;color:#F2EFE9;font:500 15px Montserrat;padding:11px 14px;outline:none;margin-bottom:6px}
+#q:focus{border-color:#3A9EB6}
+.gh{color:#DEAA41;font:800 11px Montserrat;letter-spacing:.16em;text-transform:uppercase;margin:16px 4px 6px}
+.it{display:flex;align-items:center;gap:10px;background:#1B1B1B;border-radius:14px;margin-bottom:6px;padding:4px 4px 4px 14px;min-height:52px;border:2px solid transparent;transition:border-color .15s}
+.it.on{border-color:#3A9EB6}
+.it .nm{flex:1;padding:10px 0;font-weight:600}
+.it .add{width:44px;height:44px;border-radius:11px;background:#262626;font:800 22px Montserrat;color:#3A9EB6}
+.qty{display:none;align-items:center;gap:2px}
+.it.on .qty{display:flex}.it.on .add{display:none}
+.qty button{width:40px;height:44px;border-radius:11px;background:#262626;font:800 22px Montserrat}
+.qty b{min-width:30px;text-align:center;font:700 22px Oswald;color:#DEAA41}
+.it .nm{cursor:pointer}
+.empty{color:#7d7870;text-align:center;padding:30px 0}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0D0D0D00,#0D0D0D 30%);z-index:6}
+.bar button{display:block;width:100%;max-width:492px;margin:0 auto;border-radius:16px;padding:17px;background:#3A9EB6;color:#0D0D0D;font:800 16px Montserrat;text-transform:uppercase;letter-spacing:.05em}
+.bar button:disabled{opacity:.3}
+/* sheet */
+#sheet{position:fixed;inset:0;background:#0D0D0D;z-index:10;display:none;overflow:auto}
+#sheet.v{display:block}
+#sheet .in{max-width:520px;margin:0 auto;padding:20px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.x{font:800 28px Montserrat;color:#7d7870;width:44px;height:44px}
+.ord{background:#1B1B1B;border-radius:18px;padding:16px;margin-top:14px}
+.ord h3{font:700 24px Oswald;text-transform:uppercase;margin:0 0 8px}
+.ord pre{white-space:pre-wrap;font:500 14px/1.5 Montserrat;margin:0 0 14px;color:#d8d3ca}
+.row{display:flex;gap:8px}
+.row button{flex:1;border-radius:12px;padding:14px 6px;font:800 13px Montserrat;text-transform:uppercase;letter-spacing:.04em}
+.tgb{background:#3A9EB6;color:#0D0D0D}
+.cp{background:#262626}
+.clr{display:block;margin:22px auto 0;color:#7d7870;font:600 13px Montserrat;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#F2EFE9;color:#0D0D0D;font:700 14px Montserrat;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+.toast.v{opacity:1}
+</style></head><body>
+<div id="lock">
+  <div class="k">Интроверт · только для стаффа</div>
+  <h1>Заказ <span>табака</span></h1>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="····">
+  <div class="err" id="err"></div>
+</div>
+<div id="app"><main>
+  <div class="k">Интроверт · стафф</div>
+  <h1>Заказ <span>табака</span></h1>
+  <div class="tabs" id="tabs"></div>
+  <input id="q" type="search" placeholder="Поиск вкуса">
+  <div id="list"></div>
+</main>
+<div class="bar"><button id="go" disabled>Заказ пуст</button></div>
+<div id="sheet"><div class="in">
+  <div class="top"><h1 style="margin:0">Готовый <span>заказ</span></h1><button class="x" id="close">×</button></div>
+  <div id="ords"></div>
+  <button class="clr" id="clear">Очистить всё</button>
+</div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script src="data.js"></script>
+<script>
+const PIN_HASH="0dfe7dec4a46118aa0125be9e84358c1ca949a1a83a481d4a3700ab473599e66";
+const $=s=>document.querySelector(s);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function tryPin(p){return (await sha("intro-tabak:"+p))===PIN_HASH}
+(async()=>{
+  const saved=localStorage.getItem("tabak_pin");
+  if(saved&&await tryPin(saved)){document.body.classList.add("in")}else{localStorage.removeItem("tabak_pin");$("#pin").focus()}
+})();
+$("#pin").addEventListener("input",async e=>{
+  const v=e.target.value.replace(/\D/g,"");e.target.value=v;$("#err").textContent="";
+  if(v.length>=4){if(await tryPin(v)){localStorage.setItem("tabak_pin",v);document.body.classList.add("in")}else if(v.length>=4){$("#err").textContent="Неверный PIN";setTimeout(()=>{e.target.value=""},500)}}
+});
+
+const S=window.TABAK;
+let cart=JSON.parse(localStorage.getItem("tabak_cart")||"{}"); // key "sup|name" -> qty
+let cur=S[0].id;
+const key=(s,n)=>s+"|"+n;
+const save=()=>localStorage.setItem("tabak_cart",JSON.stringify(cart));
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function supCount(id){return Object.entries(cart).filter(([k,v])=>k.startsWith(id+"|")&&v>0).reduce((a,[,v])=>a+v,0)}
+function renderTabs(){
+  $("#tabs").innerHTML=S.map(s=>{const c=supCount(s.id);return `<button class="tab${s.id===cur?" on":""}" data-id="${s.id}">${esc(s.name)}<i class="${c?"v":""}">${c}</i></button>`}).join("");
+}
+function renderList(){
+  const s=S.find(x=>x.id===cur),q=$("#q").value.trim().toLowerCase();
+  const items=s.items.filter(i=>!q||i.n.toLowerCase().includes(q)||(i.g||"").toLowerCase().includes(q));
+  if(!items.length){$("#list").innerHTML=`<div class="empty">Ничего не нашлось</div>`;return}
+  let h="",g=null;
+  for(const i of items){
+    if((i.g||"")!==g){g=i.g||"";if(g)h+=`<div class="gh">${esc(g)}</div>`}
+    const k=key(s.id,i.n),c=cart[k]||0;
+    h+=`<div class="it${c?" on":""}" data-k="${esc(k)}"><div class="nm">${esc(i.n)}</div><button class="add" data-a="+">+</button><div class="qty"><button data-a="-">−</button><b>${c}</b><button data-a="+">+</button></div></div>`;
+  }
+  $("#list").innerHTML=h;
+}
+function renderBar(){
+  const n=Object.values(cart).reduce((a,v)=>a+v,0),p=Object.values(cart).filter(v=>v>0).length;
+  $("#go").disabled=!n;$("#go").textContent=n?`Собрать заказ · ${p} поз. / ${n} бан.`:"Заказ пуст";
+}
+function all(){renderTabs();renderList();renderBar()}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;cur=b.dataset.id;$("#q").value="";all();window.scrollTo({top:0})});
+$("#q").addEventListener("input",renderList);
+$("#list").addEventListener("click",e=>{
+  const it=e.target.closest(".it");if(!it)return;const k=it.dataset.k;
+  const a=e.target.dataset.a||(e.target.closest(".nm")?"+":null);if(!a)return;
+  cart[k]=Math.max(0,(cart[k]||0)+(a==="+"?1:-1));if(!cart[k])delete cart[k];
+  save();renderTabs();renderBar();
+  it.classList.toggle("on",!!cart[k]);it.querySelector(".qty b").textContent=cart[k]||0;
+});
+function word(n){const a=n%10,b=n%100;return (a===1&&b!==11)?"банка":(a>=2&&a<=4&&(b<10||b>=20))?"банки":"банок"}
+function orderText(s){
+  const lines=s.items.filter(i=>cart[key(s.id,i.n)]).map(i=>{const c=cart[key(s.id,i.n)];return `${i.g?i.g+" · ":""}${i.n} — ${c} ${word(c)}`});
+  if(!lines.length)return null;
+  const d=new Date().toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+  return `Заказ ${s.name} · Интроверт · ${d}\n\n`+lines.map((l,i)=>`${i+1}. ${l}`).join("\n");
+}
+function toast(t){$("#toast").textContent=t;$("#toast").classList.add("v");setTimeout(()=>$("#toast").classList.remove("v"),1600)}
+$("#go").addEventListener("click",()=>{
+  $("#ords").innerHTML=S.map(s=>{const t=orderText(s);if(!t)return"";return `<div class="ord"><h3>${esc(s.name)}</h3><pre>${esc(t)}</pre><div class="row"><button class="tgb" data-id="${s.id}">В Telegram</button><button class="cp" data-id="${s.id}">Скопировать</button></div></div>`}).join("");
+  $("#sheet").classList.add("v");
+});
+$("#close").addEventListener("click",()=>$("#sheet").classList.remove("v"));
+$("#ords").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const s=S.find(x=>x.id===b.dataset.id),t=orderText(s);
+  if(b.classList.contains("tgb")){location.href="https://t.me/share/url?url="+encodeURIComponent(t)}
+  else{try{await navigator.clipboard.writeText(t);toast("Скопировано")}catch(_){const r=document.createRange();r.selectNodeContents(b.closest(".ord").querySelector("pre"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Выделено — скопируй вручную")}}
+});
+$("#clear").addEventListener("click",()=>{if(confirm("Очистить весь заказ?")){cart={};save();$("#sheet").classList.remove("v");all()}});
+all();
+</script>
+</body></html>
